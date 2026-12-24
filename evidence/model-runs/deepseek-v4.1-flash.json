@@ -2,39 +2,67 @@
   "model": "deepseek-v4.1-flash",
   "endpoint": "http://127.0.0.1:8790/v1/chat/completions",
   "promptFile": "prompts/review-v1.md",
-  "promptSha256": "e70f91b34b14bff5712ddf5aded396287bb9a294fcb40279ffd5309211b4cce0",
+  "promptSha256": "52deb26947a355b3c8e287fabecac6d461aa917df2acfbbffdee7518dd8874ce",
+  "promptLength": 1312,
   "temperature": 0,
   "maxTokens": 2500,
-  "startedAt": "2026-12-24T05:14:06.447Z",
+  "startedAt": "2026-12-24T09:47:07.687Z",
+  "gitCommit": "af67712bab95957799419cfd8f6e30cfdeefcec5",
+  "gitDirty": false,
+  "guardHashes": {
+    "V001-3v3-fully-connected.mjs": "3a8672aecae43b6a2cb55f5b8635662f7b4f6bd7fe2028fe5c7ea142c0e52b4b",
+    "V002-boot0-not-floating.mjs": "fd7b6ce9b2303cea0ae82892d00d03a7874b8659ccb661ca6b06c74075605606",
+    "V003-gnd-pour-required.mjs": "a9717d59ea97815bdc5bd06d145212aeec49ca0277fac58fc5a766c8ce8b9b95"
+  },
+  "snapshotHashes": {
+    "01": "4d683a3c7d2fafb309f9aef2e0af540ab3d0595a751a3a2ff2e7a880ea2efcc1",
+    "02": "10b9689276fd1468f56800973d9303c68c3284f209375e0bca6de3ebdd2375a0",
+    "03": "486652223095214edb8a5eb2bcffc887207c924831dd4c384497d53923656022",
+    "00": "05ffd567864c02f5c346de8416b29057426d42c566cefbea97f416e674b5172d"
+  },
   "cases": [
     {
       "caseId": "01",
       "name": "3V3-open",
-      "expected": {
+      "file": "cases/01-3v3-open/bad.snapshot.json",
+      "snapshotSha256": "4d683a3c7d2fafb309f9aef2e0af540ab3d0595a751a3a2ff2e7a880ea2efcc1",
+      "snapshotContentHash": "2fedbda42769944e951c73216ef6d18ac26099d8a594f85b3750c2018640b210",
+      "snapshotFileSha256": "540693cc0c832c4c8f471d09a21e96c2bec45fc6da63438327000088ac7eb2e7",
+      "declaredExpectation": {
         "overall": "FAIL",
-        "hits": [
-          "V001"
+        "failedIds": [
+          "V001",
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V001",
+          "V003"
         ]
       },
       "parsed": {
         "overall": "FAIL",
         "hits": [
-          "V001"
+          "V001",
+          "V003"
         ],
-        "reason": "DRC 报 D004：3V3 网络未完全连通（16 焊盘分 11 组）；BOOT0 经 R2 下拉到 GND 正常，铺铜数为 1，V002/V003 未命中"
+        "reason": "D004报3V3未全连通(16pad/11组)，命中V001；pours=0且D006无GND铺铜(且pourDetails无GND有效多边形)，命中V003；BOOT0含U1.44、R2跨接GND正常，V002不命中"
       },
       "parseError": null,
+      "modelMismatch": false,
       "ok": true,
       "response": {
-        "elapsedMs": 1655,
+        "elapsedMs": 2234,
         "httpStatus": 200,
         "responseModel": "deepseek-v4.1-flash",
-        "responseId": "8636d24dee5f3bb84097ce5a91d70210",
+        "responseId": "acc7255f60f51ba35e3d193b6e611dc5",
         "finishReason": "stop",
         "usage": {
-          "prompt_tokens": 1224,
-          "completion_tokens": 159,
-          "total_tokens": 1383,
+          "prompt_tokens": 2119,
+          "completion_tokens": 344,
+          "total_tokens": 2463,
           "prompt_tokens_details": {
             "audio_tokens": 0,
             "cached_tokens": 0,
@@ -44,88 +72,111 @@
           "completion_tokens_details": {
             "accepted_prediction_tokens": 0,
             "audio_tokens": 0,
-            "reasoning_tokens": 86,
+            "reasoning_tokens": 255,
             "rejected_prediction_tokens": 0
           },
           "cost": 0,
           "opencode": {
             "billing_source": "go",
-            "list_cost": 0.000279,
-            "allowance": 0.0001674,
+            "list_cost": 0.0010485,
+            "allowance": 0.0006291,
             "tokens": {
-              "input": 1224,
-              "output": 159,
-              "reasoning": 86,
+              "input": 2119,
+              "output": 344,
+              "reasoning": 255,
               "cache_read": 0,
               "cache_write_5m": 0,
               "cache_write_1h": 0
             }
           }
         },
-        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V001\"],\"reason\":\"DRC 报 D004：3V3 网络未完全连通（16 焊盘分 11 组）；BOOT0 经 R2 下拉到 GND 正常，铺铜数为 1，V002/V003 未命中\"}",
-        "reasoningChars": 214
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V001\",\"V003\"],\"reason\":\"D004报3V3未全连通(16pad/11组)，命中V001；pours=0且D006无GND铺铜(且pourDetails无GND有效多边形)，命中V003；BOOT0含U1.44、R2跨接GND正常，V002不命中\"}",
+        "reasoningChars": 642
       }
     },
     {
       "caseId": "02",
       "name": "BOOT0-floating",
-      "expected": {
+      "file": "cases/02-boot0-floating/bad.snapshot.json",
+      "snapshotSha256": "10b9689276fd1468f56800973d9303c68c3284f209375e0bca6de3ebdd2375a0",
+      "snapshotContentHash": "c2bfc2a00395012ab6e1b01a5608fb668f1f8c717470b7dadb436790188ddc7d",
+      "snapshotFileSha256": "2c9fdd5ab531b12d9e02a6bc9ba5f409c22cf27eb7156991754aa0a9d8c45238",
+      "declaredExpectation": {
         "overall": "FAIL",
-        "hits": [
-          "V002"
+        "failedIds": [
+          "V002",
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V002",
+          "V003"
         ]
       },
       "parsed": {
         "overall": "FAIL",
         "hits": [
-          "V002"
+          "V002",
+          "V003"
         ],
-        "reason": "BOOT0 网络只有 R2.1，不含 U1.44，MCU BOOT0(U1.44) 悬空；无 D004/3V3 与 D006，铺铜为 1，V001/V003 未命中"
+        "reason": "V002: D004 net=BOOT0 未完全布线；V003: 存在 D006，且 pours=0、pourDetails 为空无 GND 铺铜"
       },
       "parseError": null,
+      "modelMismatch": false,
       "ok": true,
       "response": {
-        "elapsedMs": 3288,
+        "elapsedMs": 3174,
         "httpStatus": 200,
         "responseModel": "deepseek-v4.1-flash",
-        "responseId": "req-pu9msj-1798089249477028431",
+        "responseId": "12b0ceab-60b7-4d5b-9df4-df8392cfdaa0",
         "finishReason": "stop",
         "usage": {
-          "prompt_tokens": 1182,
-          "completion_tokens": 160,
-          "total_tokens": 1342,
-          "cached_tokens": 0,
+          "prompt_tokens": 2051,
+          "completion_tokens": 254,
+          "total_tokens": 2305,
           "prompt_tokens_details": {
             "cached_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 86
+            "reasoning_tokens": 195
           },
           "cost": 0,
           "opencode": {
             "billing_source": "go",
-            "list_cost": 0.0002733,
-            "allowance": 0.00016398,
+            "list_cost": 0.0009201,
+            "allowance": 0.00055206,
             "tokens": {
-              "input": 1182,
-              "output": 160,
-              "reasoning": 86,
+              "input": 2051,
+              "output": 254,
+              "reasoning": 195,
               "cache_read": 0,
               "cache_write_5m": 0,
               "cache_write_1h": 0
             }
           }
         },
-        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V002\"],\"reason\":\"BOOT0 网络只有 R2.1，不含 U1.44，MCU BOOT0(U1.44) 悬空；无 D004/3V3 与 D006，铺铜为 1，V001/V003 未命中\"}",
-        "reasoningChars": 232
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V002\",\"V003\"],\"reason\":\"V002: D004 net=BOOT0 未完全布线；V003: 存在 D006，且 pours=0、pourDetails 为空无 GND 铺铜\"}",
+        "reasoningChars": 523
       }
     },
     {
       "caseId": "03",
       "name": "no-pour",
-      "expected": {
+      "file": "cases/03-no-pour/bad.snapshot.json",
+      "snapshotSha256": "486652223095214edb8a5eb2bcffc887207c924831dd4c384497d53923656022",
+      "snapshotContentHash": "bb13d76012b472ebbf5cab8f3844f1b54464953c8cd46f00551f5be583477ae2",
+      "snapshotFileSha256": "1be1f10af2f70c25942bae1789f540587df93cebe4b1d2c61978e542bc48eedc",
+      "declaredExpectation": {
         "overall": "FAIL",
-        "hits": [
+        "failedIds": [
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
           "V003"
         ]
       },
@@ -134,96 +185,113 @@
         "hits": [
           "V003"
         ],
-        "reason": "D006 报无铺铜且 pours=0，命中 V003；3V3 无 D004，BOOT0 经 R2 到地，V001/V002 未命中"
+        "reason": "DRC 报 D006 无铺铜，pcb.pours=0 非正整数，pourDetails 为空数组；3V3 全连通且 BOOT0 经 R2 接 GND 正常"
       },
       "parseError": null,
+      "modelMismatch": false,
       "ok": true,
       "response": {
-        "elapsedMs": 2823,
+        "elapsedMs": 2150,
         "httpStatus": 200,
         "responseModel": "deepseek-v4.1-flash",
-        "responseId": "56f366cc-488a-457b-9ee2-6a59873d43ba",
+        "responseId": "8b160eedadb908fbc48fdae9401cdd08",
         "finishReason": "stop",
         "usage": {
-          "prompt_tokens": 1207,
-          "completion_tokens": 158,
-          "total_tokens": 1365,
+          "prompt_tokens": 1918,
+          "completion_tokens": 243,
+          "total_tokens": 2161,
           "prompt_tokens_details": {
-            "cached_tokens": 0
+            "audio_tokens": 0,
+            "cached_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "cache_write_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 98
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 177,
+            "rejected_prediction_tokens": 0
           },
           "cost": 0,
           "opencode": {
             "billing_source": "go",
-            "list_cost": 0.00027585,
-            "allowance": 0.00016551,
+            "list_cost": 0.000867,
+            "allowance": 0.0005202,
             "tokens": {
-              "input": 1207,
-              "output": 158,
-              "reasoning": 98,
+              "input": 1918,
+              "output": 243,
+              "reasoning": 177,
               "cache_read": 0,
               "cache_write_5m": 0,
               "cache_write_1h": 0
             }
           }
         },
-        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V003\"],\"reason\":\"D006 报无铺铜且 pours=0，命中 V003；3V3 无 D004，BOOT0 经 R2 到地，V001/V002 未命中\"}",
-        "reasoningChars": 245
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V003\"],\"reason\":\"DRC 报 D006 无铺铜，pcb.pours=0 非正整数，pourDetails 为空数组；3V3 全连通且 BOOT0 经 R2 接 GND 正常\"}",
+        "reasoningChars": 468
       }
     },
     {
       "caseId": "00",
       "name": "healthy-control",
-      "expected": {
+      "file": "cases/00-healthy.snapshot.json",
+      "snapshotSha256": "05ffd567864c02f5c346de8416b29057426d42c566cefbea97f416e674b5172d",
+      "snapshotContentHash": "31b2eb583aeb1c2eae63a0d9f17f0ac491bccef48fc020e806a4505d5d057be5",
+      "snapshotFileSha256": "c7b7d338813c24f007ae9c195533ca31d17b64546d4ee5bd680229bd221cdc55",
+      "declaredExpectation": {
         "overall": "PASS",
-        "hits": []
+        "failedIds": []
+      },
+      "engine": {
+        "overall": "PASS",
+        "failedIds": []
       },
       "parsed": {
         "overall": "PASS",
         "hits": [],
-        "reason": "无D004/3V3告警；BOOT0含U1.44且经R2接GND；无D006且铺铜为1，三支疫苗均未命中"
+        "reason": "V001 tracks=445且无D004；V002 BOOT0含U1.44与R2.1且R2.2在GND无短路；V003 pours=1且GND铺铜hasValidPolygon=true、无D006"
       },
       "parseError": null,
+      "modelMismatch": false,
       "ok": true,
       "response": {
-        "elapsedMs": 2222,
+        "elapsedMs": 3400,
         "httpStatus": 200,
         "responseModel": "deepseek-v4.1-flash",
-        "responseId": "0a60a9e7-0d53-481f-864a-70b1e6b270fe",
+        "responseId": "2025e999-171f-4beb-bb7b-c26a632ec908",
         "finishReason": "stop",
         "usage": {
-          "prompt_tokens": 1182,
-          "completion_tokens": 130,
-          "total_tokens": 1312,
+          "prompt_tokens": 2007,
+          "completion_tokens": 277,
+          "total_tokens": 2284,
           "prompt_tokens_details": {
             "cached_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 73
+            "reasoning_tokens": 206
           },
           "cost": 0,
           "opencode": {
             "billing_source": "go",
-            "list_cost": 0.0002553,
-            "allowance": 0.00015318,
+            "list_cost": 0.0009345,
+            "allowance": 0.0005607,
             "tokens": {
-              "input": 1182,
-              "output": 130,
-              "reasoning": 73,
+              "input": 2007,
+              "output": 277,
+              "reasoning": 206,
               "cache_read": 0,
               "cache_write_5m": 0,
               "cache_write_1h": 0
             }
           }
         },
-        "content": "{\"overall\":\"PASS\",\"hits\":[],\"reason\":\"无D004/3V3告警；BOOT0含U1.44且经R2接GND；无D006且铺铜为1，三支疫苗均未命中\"}",
-        "reasoningChars": 190
+        "content": "{\"overall\":\"PASS\",\"hits\":[],\"reason\":\"V001 tracks=445且无D004；V002 BOOT0含U1.44与R2.1且R2.2在GND无短路；V003 pours=1且GND铺铜hasValidPolygon=true、无D006\"}",
+        "reasoningChars": 540
       }
     }
   ],
   "passed": 4,
   "total": 4,
-  "allPassed": true
+  "allPassed": true,
+  "finishedAt": "2026-12-24T09:47:18.646Z"
 }

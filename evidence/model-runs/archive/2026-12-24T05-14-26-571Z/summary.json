@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-24T05:14:26.571Z",
+  "promptSha256": "e70f91b34b14bff5712ddf5aded396287bb9a294fcb40279ffd5309211b4cce0",
+  "models": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "passed": 4,
+      "total": 4,
+      "allPassed": true
+    },
+    {
+      "model": "kimi-k3",
+      "passed": 4,
+      "total": 4,
+      "allPassed": true
+    }
+  ]
+}

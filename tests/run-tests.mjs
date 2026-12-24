@@ -44,6 +44,10 @@ test('真实 Rev2 事实：22 器件 / 13 网络 / 96 物理引脚（65 连网+3
   assert.equal(bad.stats.componentPins, 96);
   assert.equal(bad.stats.powerFlagPins, 40);
   assert.equal(bad.stats.componentPins + bad.stats.powerFlagPins, bad.stats.pinCount);
+  const connectedPins = Object.values(bad.nets).flat();
+  assert.equal(connectedPins.length, 65);
+  assert.equal(new Set(connectedPins).size, 65);
+  assert.equal(connectedPins.length + bad.noConnectPins.length, bad.stats.componentPins);
   assert.equal(bad.stats.pads, 96);
   assert.equal(bad.stats.tracks, 445);
   assert.equal(bad.stats.vias, 17);
