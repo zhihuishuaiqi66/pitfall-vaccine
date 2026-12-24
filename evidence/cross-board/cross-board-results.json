@@ -1,0 +1,572 @@
+{
+  "schema": "pitfall-vaccine.cross-board.v1",
+  "gitCommit": "5fc25df236df50e194847852578e4d43a1dfe9a3",
+  "gitDirty": true,
+  "guards": [
+    "V001",
+    "V002",
+    "V003",
+    "V004",
+    "V005",
+    "V006"
+  ],
+  "applicabilityPolicy": "域内适用性仅作透明分层展示，原始 failIds 与 rawFailRate 原样保留；判定规则见 docs/cross-board-report.md 与 scripts/cross-board-eval.mjs domainApplicability()",
+  "summary": {
+    "totalBoards": 4,
+    "totalGuardRuns": 24,
+    "guardErrorCount": 0,
+    "allReadOnlyVerified": true,
+    "faultTransferProbesTotal": 4,
+    "faultTransferProbesPassed": 4
+  },
+  "metrics": {
+    "V001": {
+      "rawFailCount": 2,
+      "totalBoards": 4,
+      "rawFailRate": 0.5,
+      "inDomainFailCount": 1,
+      "inDomainBoardCount": 3,
+      "inDomainFailRate": 0.333
+    },
+    "V002": {
+      "rawFailCount": 3,
+      "totalBoards": 4,
+      "rawFailRate": 0.75,
+      "inDomainFailCount": 1,
+      "inDomainBoardCount": 2,
+      "inDomainFailRate": 0.5
+    },
+    "V003": {
+      "rawFailCount": 4,
+      "totalBoards": 4,
+      "rawFailRate": 1,
+      "inDomainFailCount": 4,
+      "inDomainBoardCount": 4,
+      "inDomainFailRate": 1
+    },
+    "V004": {
+      "rawFailCount": 2,
+      "totalBoards": 4,
+      "rawFailRate": 0.5,
+      "inDomainFailCount": 0,
+      "inDomainBoardCount": 2,
+      "inDomainFailRate": 0
+    },
+    "V005": {
+      "rawFailCount": 2,
+      "totalBoards": 4,
+      "rawFailRate": 0.5,
+      "inDomainFailCount": 0,
+      "inDomainBoardCount": 2,
+      "inDomainFailRate": 0
+    },
+    "V006": {
+      "rawFailCount": 2,
+      "totalBoards": 4,
+      "rawFailRate": 0.5,
+      "inDomainFailCount": 1,
+      "inDomainBoardCount": 3,
+      "inDomainFailRate": 0.333
+    }
+  },
+  "sources": [
+    {
+      "kind": "repo-fixture",
+      "label": "fixtures/stm32f103-rev2/project"
+    },
+    {
+      "kind": "local-scan",
+      "label": "local-board:DSH_ESP32-C3迷你板_20261216"
+    },
+    {
+      "kind": "local-scan",
+      "label": "local-board:DSH_LED板_1796555173395"
+    },
+    {
+      "kind": "local-scan",
+      "label": "local-board:DSH_STM32最小系统_1796557969745"
+    }
+  ],
+  "boards": [
+    {
+      "label": "fixture-stm32f103-rev2",
+      "origin": "repo-fixture",
+      "eprj3Sha256": null,
+      "githubCommit": null,
+      "repoLicenseFiles": null,
+      "designFileUsed": true,
+      "drcRuleNote": "读取了工程 design.json 中的 DRC 规则",
+      "readOnlyVerified": true,
+      "epcbFileCount": 1,
+      "stats": {
+        "physicalBom": 22,
+        "netlistComponents": 22,
+        "nets": 13,
+        "tracks": 445,
+        "pours": 0,
+        "hasCrystal": true,
+        "hasBoot0Net": true,
+        "has3V3Net": true,
+        "drcErrors": 0,
+        "drcWarnings": 1,
+        "drcScore": 96
+      },
+      "overall": "FAIL",
+      "failIds": [
+        "V003"
+      ],
+      "errorIds": [],
+      "inDomainFailedIds": [
+        "V003"
+      ],
+      "outOfDomainFailedIds": [],
+      "perGuard": [
+        {
+          "id": "V001",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨网络",
+          "summary": "3V3 网络 16 个引脚；DRC 没有 D004"
+        },
+        {
+          "id": "V002",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 BOOT0 网络或 STM32 MCU",
+          "summary": "BOOT0 有下拉：U1.44 → R2.1 → R2.2（GND）"
+        },
+        {
+          "id": "V003",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 GND 网络（铺铜属工程实践检查）",
+          "summary": "no copper pour on the board (expected a ground plane)"
+        },
+        {
+          "id": "V004",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在外置晶振器件 kind=crystal",
+          "summary": "晶振负载电容容值必须在 5pF–47pF：通过（未命中异常条件）"
+        },
+        {
+          "id": "V005",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 BOOT0 网络或 STM32 MCU",
+          "summary": "BOOT0 下拉电阻阻值须在 1kΩ–100kΩ：通过（未命中异常条件）"
+        },
+        {
+          "id": "V006",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨（注意模组内置去耦下 ≥2 颗高频电容阈值可能偏严）",
+          "summary": "3V3 去耦电容须兼顾高频段与储能段：通过（未命中异常条件）"
+        }
+      ],
+      "faultTransferProbes": [
+        {
+          "guardId": "V004",
+          "targetRef": "C8",
+          "originalValue": "22pF",
+          "injectedValue": "22uF",
+          "why": "晶振负载电容错焊为 22uF（跨板按 BOM 网络自动定位，不写死位号）",
+          "badDrcErrors": 0,
+          "badDrcScore": 100,
+          "targetBadStatus": "FAIL",
+          "targetFixedStatus": "PASS",
+          "badFailIds": [
+            "V004"
+          ],
+          "isolatedTargetOnly": true,
+          "transferOk": true
+        },
+        {
+          "guardId": "V005",
+          "targetRef": "R2",
+          "originalValue": "10k",
+          "injectedValue": "10M",
+          "why": "BOOT0 下拉被弱化成 10MΩ（跨板按网络自动定位，不写死位号）",
+          "badDrcErrors": 0,
+          "badDrcScore": 100,
+          "targetBadStatus": "FAIL",
+          "targetFixedStatus": "PASS",
+          "badFailIds": [
+            "V005"
+          ],
+          "isolatedTargetOnly": true,
+          "transferOk": true
+        }
+      ]
+    },
+    {
+      "label": "local-board:DSH_ESP32-C3迷你板_20261216",
+      "origin": "local-scan",
+      "eprj3Sha256": "72decebe249aa9053b84f19c74466a6e1faa1b4ff9c69ef9faaf6c70fab10258",
+      "githubCommit": null,
+      "repoLicenseFiles": null,
+      "designFileUsed": false,
+      "drcRuleNote": "工程目录无 design.json，DRC 使用 vendored 默认规则（clearance=10mil，D001 间距误报风险自负，已在数值旁注明）",
+      "readOnlyVerified": true,
+      "epcbFileCount": 1,
+      "stats": {
+        "physicalBom": 20,
+        "netlistComponents": 20,
+        "nets": 22,
+        "tracks": 1145,
+        "pours": 0,
+        "hasCrystal": false,
+        "hasBoot0Net": false,
+        "has3V3Net": true,
+        "drcErrors": 142,
+        "drcWarnings": 5,
+        "drcScore": 0
+      },
+      "overall": "FAIL",
+      "failIds": [
+        "V002",
+        "V003",
+        "V004",
+        "V005",
+        "V006"
+      ],
+      "errorIds": [],
+      "inDomainFailedIds": [
+        "V003",
+        "V006"
+      ],
+      "outOfDomainFailedIds": [
+        "V002",
+        "V004",
+        "V005"
+      ],
+      "perGuard": [
+        {
+          "id": "V001",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨网络",
+          "summary": "3V3 网络 10 个引脚；DRC 没有 D004"
+        },
+        {
+          "id": "V002",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "非 STM32 启动脚场景（无 BOOT0 网络与 STM32 型号）",
+          "summary": "U1.44 (BOOT0) 不在 BOOT0 网络里——启动脚悬空"
+        },
+        {
+          "id": "V003",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 GND 网络（铺铜属工程实践检查）",
+          "summary": "no copper pour on the board (expected a ground plane)"
+        },
+        {
+          "id": "V004",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "无独立外置晶振器件（模组内置晶振或无晶振电路）",
+          "summary": "晶振 OSC_IN/OSC_OUT 负载电容缺失或容值超出 [5pF, 47pF]（警惕 pF 写成 uF 的单位错误）"
+        },
+        {
+          "id": "V005",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "非 STM32 BOOT0 下拉场景",
+          "summary": "BOOT0 缺少阻值在 [1kΩ, 100kΩ] 的有效下拉电阻（弱下拉/阻值错误/无 BOM 值/直接短路）"
+        },
+        {
+          "id": "V006",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨（注意模组内置去耦下 ≥2 颗高频电容阈值可能偏严）",
+          "summary": "3V3↔GND 去耦配置不达标：需 ≥2 颗 [10nF,1uF] 去耦且 ≥1 颗 [1uF,47uF] 储能电容"
+        }
+      ],
+      "faultTransferProbes": []
+    },
+    {
+      "label": "local-board:DSH_LED板_1796555173395",
+      "origin": "local-scan",
+      "eprj3Sha256": "8390b80eb553d7977c357a59091f714ae89f05552062141b36c4500f2db3dafb",
+      "githubCommit": null,
+      "repoLicenseFiles": null,
+      "designFileUsed": false,
+      "drcRuleNote": "工程目录无 design.json，DRC 使用 vendored 默认规则（clearance=10mil，D001 间距误报风险自负，已在数值旁注明）",
+      "readOnlyVerified": true,
+      "epcbFileCount": 1,
+      "stats": {
+        "physicalBom": 3,
+        "netlistComponents": 3,
+        "nets": 3,
+        "tracks": 49,
+        "pours": 0,
+        "hasCrystal": false,
+        "hasBoot0Net": false,
+        "has3V3Net": false,
+        "drcErrors": 16,
+        "drcWarnings": 2,
+        "drcScore": 0
+      },
+      "overall": "FAIL",
+      "failIds": [
+        "V001",
+        "V002",
+        "V003",
+        "V004",
+        "V005",
+        "V006"
+      ],
+      "errorIds": [],
+      "inDomainFailedIds": [
+        "V003"
+      ],
+      "outOfDomainFailedIds": [
+        "V001",
+        "V002",
+        "V004",
+        "V005",
+        "V006"
+      ],
+      "perGuard": [
+        {
+          "id": "V001",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "板上没有名为 3V3 的电源网络（例如用 VCC 命名或无 3V3 轨）",
+          "summary": "快照里找不到可用的 3V3 网络（只有 0 个引脚）"
+        },
+        {
+          "id": "V002",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "非 STM32 启动脚场景（无 BOOT0 网络与 STM32 型号）",
+          "summary": "U1.44 (BOOT0) 不在 BOOT0 网络里——启动脚悬空"
+        },
+        {
+          "id": "V003",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 GND 网络（铺铜属工程实践检查）",
+          "summary": "no copper pour on the board (expected a ground plane)"
+        },
+        {
+          "id": "V004",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "无独立外置晶振器件（模组内置晶振或无晶振电路）",
+          "summary": "晶振 OSC_IN/OSC_OUT 负载电容缺失或容值超出 [5pF, 47pF]（警惕 pF 写成 uF 的单位错误）"
+        },
+        {
+          "id": "V005",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "非 STM32 BOOT0 下拉场景",
+          "summary": "BOOT0 缺少阻值在 [1kΩ, 100kΩ] 的有效下拉电阻（弱下拉/阻值错误/无 BOM 值/直接短路）"
+        },
+        {
+          "id": "V006",
+          "status": "FAIL",
+          "inDomain": false,
+          "domainReason": "板上没有 3V3 电源轨网络",
+          "summary": "3V3↔GND 去耦配置不达标：需 ≥2 颗 [10nF,1uF] 去耦且 ≥1 颗 [1uF,47uF] 储能电容"
+        }
+      ],
+      "faultTransferProbes": []
+    },
+    {
+      "label": "local-board:DSH_STM32最小系统_1796557969745",
+      "origin": "local-scan",
+      "eprj3Sha256": "d54c15befa6a33d63c3df4d9a714cb4104e01405f8a2de3c18cb607c1ead6fb1",
+      "githubCommit": null,
+      "repoLicenseFiles": null,
+      "designFileUsed": false,
+      "drcRuleNote": "工程目录无 design.json，DRC 使用 vendored 默认规则（clearance=10mil，D001 间距误报风险自负，已在数值旁注明）",
+      "readOnlyVerified": true,
+      "epcbFileCount": 1,
+      "stats": {
+        "physicalBom": 23,
+        "netlistComponents": 23,
+        "nets": 45,
+        "tracks": 5025,
+        "pours": 0,
+        "hasCrystal": true,
+        "hasBoot0Net": true,
+        "has3V3Net": true,
+        "drcErrors": 1118,
+        "drcWarnings": 6,
+        "drcScore": 0
+      },
+      "overall": "FAIL",
+      "failIds": [
+        "V001",
+        "V002",
+        "V003"
+      ],
+      "errorIds": [],
+      "inDomainFailedIds": [
+        "V001",
+        "V002",
+        "V003"
+      ],
+      "outOfDomainFailedIds": [],
+      "perGuard": [
+        {
+          "id": "V001",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨网络",
+          "summary": "3V3 不是一张连通的铜网：net \"3V3\" is not fully routed (16 pads in 2 disconnected groups)"
+        },
+        {
+          "id": "V002",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 BOOT0 网络或 STM32 MCU",
+          "summary": "BOOT0 在 DRC 里是 D004 未完全连通，网表拓扑不能当作物理可靠下拉"
+        },
+        {
+          "id": "V003",
+          "status": "FAIL",
+          "inDomain": true,
+          "domainReason": "存在 GND 网络（铺铜属工程实践检查）",
+          "summary": "no copper pour on the board (expected a ground plane)"
+        },
+        {
+          "id": "V004",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在外置晶振器件 kind=crystal",
+          "summary": "晶振负载电容容值必须在 5pF–47pF：通过（未命中异常条件）"
+        },
+        {
+          "id": "V005",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 BOOT0 网络或 STM32 MCU",
+          "summary": "BOOT0 下拉电阻阻值须在 1kΩ–100kΩ：通过（未命中异常条件）"
+        },
+        {
+          "id": "V006",
+          "status": "PASS",
+          "inDomain": true,
+          "domainReason": "存在 3V3 电源轨（注意模组内置去耦下 ≥2 颗高频电容阈值可能偏严）",
+          "summary": "3V3 去耦电容须兼顾高频段与储能段：通过（未命中异常条件）"
+        }
+      ],
+      "faultTransferProbes": [
+        {
+          "guardId": "V004",
+          "targetRef": "C1",
+          "originalValue": "22pF",
+          "injectedValue": "22uF",
+          "why": "晶振负载电容错焊为 22uF（跨板按 BOM 网络自动定位，不写死位号）",
+          "badDrcErrors": 1118,
+          "badDrcScore": 0,
+          "targetBadStatus": "FAIL",
+          "targetFixedStatus": "PASS",
+          "badFailIds": [
+            "V001",
+            "V002",
+            "V004"
+          ],
+          "isolatedTargetOnly": false,
+          "transferOk": true
+        },
+        {
+          "guardId": "V005",
+          "targetRef": "R2",
+          "originalValue": "10k",
+          "injectedValue": "10M",
+          "why": "BOOT0 下拉被弱化成 10MΩ（跨板按网络自动定位，不写死位号）",
+          "badDrcErrors": 1118,
+          "badDrcScore": 0,
+          "targetBadStatus": "FAIL",
+          "targetFixedStatus": "PASS",
+          "badFailIds": [
+            "V001",
+            "V002",
+            "V005"
+          ],
+          "isolatedTargetOnly": false,
+          "transferOk": true
+        }
+      ]
+    }
+  ],
+  "faultTransferProbes": [
+    {
+      "board": "fixture-stm32f103-rev2",
+      "guardId": "V004",
+      "targetRef": "C8",
+      "originalValue": "22pF",
+      "injectedValue": "22uF",
+      "why": "晶振负载电容错焊为 22uF（跨板按 BOM 网络自动定位，不写死位号）",
+      "badDrcErrors": 0,
+      "badDrcScore": 100,
+      "targetBadStatus": "FAIL",
+      "targetFixedStatus": "PASS",
+      "badFailIds": [
+        "V004"
+      ],
+      "isolatedTargetOnly": true,
+      "transferOk": true
+    },
+    {
+      "board": "fixture-stm32f103-rev2",
+      "guardId": "V005",
+      "targetRef": "R2",
+      "originalValue": "10k",
+      "injectedValue": "10M",
+      "why": "BOOT0 下拉被弱化成 10MΩ（跨板按网络自动定位，不写死位号）",
+      "badDrcErrors": 0,
+      "badDrcScore": 100,
+      "targetBadStatus": "FAIL",
+      "targetFixedStatus": "PASS",
+      "badFailIds": [
+        "V005"
+      ],
+      "isolatedTargetOnly": true,
+      "transferOk": true
+    },
+    {
+      "board": "local-board:DSH_STM32最小系统_1796557969745",
+      "guardId": "V004",
+      "targetRef": "C1",
+      "originalValue": "22pF",
+      "injectedValue": "22uF",
+      "why": "晶振负载电容错焊为 22uF（跨板按 BOM 网络自动定位，不写死位号）",
+      "badDrcErrors": 1118,
+      "badDrcScore": 0,
+      "targetBadStatus": "FAIL",
+      "targetFixedStatus": "PASS",
+      "badFailIds": [
+        "V001",
+        "V002",
+        "V004"
+      ],
+      "isolatedTargetOnly": false,
+      "transferOk": true
+    },
+    {
+      "board": "local-board:DSH_STM32最小系统_1796557969745",
+      "guardId": "V005",
+      "targetRef": "R2",
+      "originalValue": "10k",
+      "injectedValue": "10M",
+      "why": "BOOT0 下拉被弱化成 10MΩ（跨板按网络自动定位，不写死位号）",
+      "badDrcErrors": 1118,
+      "badDrcScore": 0,
+      "targetBadStatus": "FAIL",
+      "targetFixedStatus": "PASS",
+      "badFailIds": [
+        "V001",
+        "V002",
+        "V005"
+      ],
+      "isolatedTargetOnly": false,
+      "transferOk": true
+    }
+  ]
+}

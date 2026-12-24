@@ -8,5 +8,8 @@
   "symptom": "真实 Rev2 工程原样 capture：drc D006 no copper pour on the board；pcb.pours=0、pcb.pourDetails=[]；tracks=445、vias=17；DRC 0 error / 1 warning，score 96。",
   "rootCause": "铜走线已通（0 error）但没有任何 POUR 记录（pours=0、pourDetails=[]），GND 没有铺铜。",
   "fix": "在临时工程副本的 .epcb2 追加一条 GND POUR 记录（layer 2、SOLID、矩形 path、4 个有效顶点）后重 capture：pours=1、pourDetails 有 1 条 GND 有效多边形、DRC 0 error/0 warning、score 100。",
-  "fixtureNote": "bad 是真实 fixtures/stm32f103-rev2/project 的原样 capture（fixture.kind=actual-capture）。fixed 是临时副本 + POUR 记录的 derived-treatment，不是 EDA GUI 填铜；细节见 fixed.snapshot.json 的 fixture.treatment。"
+  "fixtureNote": "bad 是真实 fixtures/stm32f103-rev2/project 的原样 capture（fixture.kind=actual-capture）。fixed 是临时副本 + POUR 记录的 derived-treatment，不是 EDA GUI 填铜；细节见 fixed.snapshot.json 的 fixture.treatment。",
+  "expectedFailIds": [
+    "V003"
+  ]
 }

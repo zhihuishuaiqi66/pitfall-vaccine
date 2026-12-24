@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline-verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.x', '24.x']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Unit & mock tests (zero network / zero API key)
+        run: npm test
+
+      - name: 6-case vaccinate protocol
+        run: node bin/vaccine.mjs test
+
+      - name: Offline evidence & provenance verification
+        run: node bin/vaccine.mjs verify-evidence --include-archive
+
+      - name: Case snapshot rebuild byte-determinism
+        run: |
+          node scripts/build-cases.mjs
+          git diff --exit-code -- cases/
+
+      - name: Cross-board harness smoke (repo fixture only, read-only)
+        run: node scripts/cross-board-eval.mjs

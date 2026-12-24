@@ -1,0 +1,19 @@
+{
+  "id": "04",
+  "slug": "crystal-cap-unit",
+  "title": "晶振负载电容单位写错（22pF 变 22uF，DRC=0）",
+  "vaccine": "V004",
+  "bad": "bad.snapshot.json",
+  "fixed": "fixed.snapshot.json",
+  "tags": [
+    "drc=0",
+    "parameter"
+  ],
+  "symptom": "在带 GND 铺铜的工程副本里给 C8 注入 Value=\"22uF\" 覆盖后重新 capture：DRC 0 error / 0 warning / score 100、findings 为空、tracks=445、pours=1，但 bom 中 C8 的容值从 22pF 变成 22uF（放大 1000 倍），failIds=[V004]。",
+  "rootCause": "原理图负载电容应为 pF 量级（原设计 22pF），22uF 属于典型 pF/uF 单位误写或选错料。几何 DRC 只检查铜线/间距/焊盘/铺铜，完全不读器件容值参数，因此几何 DRC 满分也不代表参数正确。",
+  "fix": "把 C8 的 Value 覆盖撤销（恢复原始 .esch2），保留健康 GND POUR 后重新 capture：C8 回到 22pF，6 支疫苗全部 PASS。",
+  "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时工程副本的 P1.esch2 中追加 C8 的 ATTR key=Value value=22uF（等价于在 EDA 属性面板改 Value），并追加与全局健康板相同的 GND POUR 以隔离铺铜故障后重抓；fixed 在同一坏副本上恢复原始 P1.esch2 后重抓（内容与 00-healthy 相同）。均为派生快照，未改原 fixture。",
+  "expectedFailIds": [
+    "V004"
+  ]
+}

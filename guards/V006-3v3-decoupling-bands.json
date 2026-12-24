@@ -1,0 +1,37 @@
+{
+  "schema": "pitfall-vaccine.rule.v1",
+  "id": "V006",
+  "title": "3V3 去耦电容须兼顾高频段与储能段",
+  "severity": "error",
+  "learnedFrom": "cases/06-decoupling-bulk-value/",
+  "tags": ["drc=0", "bom", "parameter", "power"],
+  "description": "项目工程经验阈值（非国标强制值）：3V3 与 GND 之间至少 2 颗 [10nF, 1uF] 高频去耦电容，且至少 1 颗 [1uF, 47uF] 低频储能电容。",
+  "failMessage": "3V3↔GND 去耦配置不达标：需 ≥2 颗 [10nF,1uF] 去耦且 ≥1 颗 [1uF,47uF] 储能电容",
+  "when": {
+    "op": "any",
+    "of": [
+      {
+        "op": "not",
+        "of": {
+          "op": "cap_between_nets",
+          "netA": "3V3",
+          "netB": "GND",
+          "min": "10nF",
+          "max": "1uF",
+          "minCount": 2
+        }
+      },
+      {
+        "op": "not",
+        "of": {
+          "op": "cap_between_nets",
+          "netA": "3V3",
+          "netB": "GND",
+          "min": "1uF",
+          "max": "47uF",
+          "minCount": 1
+        }
+      }
+    ]
+  }
+}

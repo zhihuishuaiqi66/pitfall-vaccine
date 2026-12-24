@@ -1,0 +1,19 @@
+{
+  "id": "05",
+  "slug": "boot0-pull-strength",
+  "title": "BOOT0 下拉电阻弱到 10MΩ（拓扑正常但抗干扰失效，DRC=0）",
+  "vaccine": "V005",
+  "bad": "bad.snapshot.json",
+  "fixed": "fixed.snapshot.json",
+  "tags": [
+    "drc=0",
+    "parameter"
+  ],
+  "symptom": "在带 GND 铺铜的工程副本里把 R2 的 Value 覆盖为 \"10M\" 后重抓：U1.44 与 R2.1 仍在 BOOT0，R2.2 仍在 GND，D004 为 0、DRC 0/0/100，V001/V002/V003/V004/V006 全 PASS，唯独 V005 FAIL（failIds=[V005]）。",
+  "rootCause": "V002 检查的是下拉拓扑存在性，不读电阻阻值；10MΩ 与 10kΩ 在拓扑检查里等价。但 10MΩ 下拉在高阻节点上极易被漏电/耦合干扰抬到高电平（例如 0.3µA 漏电流在 10MΩ 上产生 3V 压降，而在 10kΩ 上仅 3mV）。",
+  "fix": "在坏副本上恢复原始 P1.esch2（R2 回到 10k）并保留 GND POUR 后重抓：V005 通过。",
+  "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时副本 P1.esch2 追加 R2 的 Value=10M ATTR（等效 EDA 属性面板参数覆盖）并追加同一 GND POUR 后重抓；fixed 在同一副本恢复原始 P1.esch2 后重抓。阈值 [1kΩ,100kΩ] 为项目可配置工程经验区间，不是国标强制界限。",
+  "expectedFailIds": [
+    "V005"
+  ]
+}

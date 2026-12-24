@@ -18,6 +18,7 @@ export default {
   id: 'V002',
   title: 'BOOT0 不得悬空（须有接地电阻）',
   severity: 'error',
+  ruleText: 'V002（BOOT0 不得悬空）命中 FAIL 条件（满足任一）：nets.BOOT0 不含目标脚（默认 U1.44，可由 snapshot.config.boot0Pin 覆盖）；或 nets.BOOT0 与 nets.GND 有公共节点（短路）；或 nets.BOOT0 的所有 R 开头电阻候选中没有任何一颗的两个不同引脚分别落在 BOOT0 与 GND；或 pcb.nets 存在时 pcb.nets.BOOT0 缺 U1.44/下拉电阻 BOOT0 脚或 pcb.nets.GND 缺下拉电阻 GND 脚；或 drc.findings 有 code=="D004" 且网络严格为 BOOT0；或 drc.skipped 含 "D004"。其余情况 PASS。',
   learnedFrom: 'cases/02-boot0-floating/',
   config: { boot0Pin: DEFAULT_BOOT0_PIN },
   check(snapshot) {

@@ -1,0 +1,26 @@
+{
+  "schema": "pitfall-vaccine.synth-snapshots.v1",
+  "healthyFile": "cases/00-healthy.snapshot.json",
+  "tasks": {
+    "T1-nrst-pullup": {
+      "bad": "evidence/agent-synthesis/snapshots/T1-nrst-pullup.bad.json",
+      "negative": "evidence/agent-synthesis/snapshots/T1-nrst-pullup.negative.json",
+      "fixed": "cases/00-healthy.snapshot.json"
+    },
+    "T2-nrst-cap-value": {
+      "bad": "evidence/agent-synthesis/snapshots/T2-nrst-cap-value.bad.json",
+      "negative": "evidence/agent-synthesis/snapshots/T2-nrst-cap-value.negative.json",
+      "fixed": "cases/00-healthy.snapshot.json"
+    },
+    "T3-boot1-pulldown": {
+      "bad": "evidence/agent-synthesis/snapshots/T3-boot1-pulldown.bad.json",
+      "negative": "evidence/agent-synthesis/snapshots/T3-boot1-pulldown.negative.json",
+      "fixed": "cases/00-healthy.snapshot.json"
+    },
+    "T4-led-current-limit": {
+      "bad": "evidence/agent-synthesis/snapshots/T4-led-current-limit.bad.json",
+      "negative": "evidence/agent-synthesis/snapshots/T4-led-current-limit.negative.json",
+      "fixed": "cases/00-healthy.snapshot.json"
+    }
+  }
+}

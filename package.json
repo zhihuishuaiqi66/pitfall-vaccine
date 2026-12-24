@@ -1,6 +1,6 @@
 {
   "name": "pitfall-vaccine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "踩坑疫苗 — 把 AI 画板的翻车教训变成可执行护栏（嘉立创EDA AI生态热身赛参赛作品）",
   "license": "MIT",
   "type": "module",
@@ -8,11 +8,17 @@
     "vaccine": "bin/vaccine.mjs"
   },
   "scripts": {
-    "test": "node tests/run-tests.mjs && node tests/model-eval.test.mjs",
-    "snapshot": "node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json --out cases/03-no-pour/bad.snapshot.json",
+    "test": "node tests/run-tests.mjs && node tests/model-eval.test.mjs && node tests/agent-synth.test.mjs",
+    "snapshot": "node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json --out .tmp/current.snapshot.json",
     "check": "node bin/vaccine.mjs check cases/00-healthy.snapshot.json",
     "vaccinate": "node bin/vaccine.mjs test",
-    "model-eval": "node scripts/model-eval.mjs --models deepseek-v4.1-flash,kimi-k3"
+    "rebuild-cases": "node scripts/build-cases.mjs",
+    "verify-evidence": "node bin/vaccine.mjs verify-evidence",
+    "report": "node bin/vaccine.mjs report cases/01-3v3-open/bad.snapshot.json --compare cases/01-3v3-open/fixed.snapshot.json --project fixtures/stm32f103-rev2/project --out docs/reports/case-01.html",
+    "report-all": "node scripts/build-reports.mjs",
+    "cross-board": "node scripts/cross-board-eval.mjs",
+    "model-eval": "node scripts/model-eval.mjs --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max",
+    "agent-synth": "node scripts/agent-synth.mjs --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max"
   },
   "engines": {
     "node": ">=20"

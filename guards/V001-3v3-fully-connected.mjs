@@ -14,6 +14,7 @@ export default {
   id: 'V001',
   title: '3V3 电源网络必须全连通',
   severity: 'error',
+  ruleText: 'V001（3V3 电源网络必须全连通）命中 FAIL 条件（满足任一）：nets["3V3"] 引脚数 < 2；或 pcb.tracks 不是正整数；或 drc.skipped 包含 "D004"；或 drc.findings 中存在 code=="D004" 且网络名（优先 finding.net 字段，缺失时才从 msg 精确解析）严格等于 "3V3"（"3V3A"、"GND" 不算）。其余情况 PASS。',
   learnedFrom: 'cases/01-3v3-open/',
   check(snapshot) {
     const pins = snapshot.nets?.[NET] || [];

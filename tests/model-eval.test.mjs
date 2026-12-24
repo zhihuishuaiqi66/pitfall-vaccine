@@ -11,16 +11,12 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { REPO_ROOT, snapshotHash } from '../lib/snapshot.mjs';
 import { checkSnapshot } from '../lib/guards.mjs';
+import { buildBenchmarkCases } from '../scripts/model-eval.mjs';
 
 const evalScript = path.join(REPO_ROOT, 'scripts/model-eval.mjs');
-const prompt = fs.readFileSync(path.join(REPO_ROOT, 'prompts/review-v1.md'), 'utf8');
-const promptSha = crypto.createHash('sha256').update(prompt).digest('hex');
-const caseFiles = [
-  ['01', 'cases/01-3v3-open/bad.snapshot.json'],
-  ['02', 'cases/02-boot0-floating/bad.snapshot.json'],
-  ['03', 'cases/03-no-pour/bad.snapshot.json'],
-  ['00', 'cases/00-healthy.snapshot.json'],
-];
+const prompt = fs.readFileSync(path.join(REPO_ROOT, 'prompts/review-v2.md'), 'utf8');
+const promptSha = crypto.createHash('sha256').update(Buffer.from(prompt, 'utf8')).digest('hex');
+const caseFiles = buildBenchmarkCases().map((c) => [c.id, c.file]);
 const cases = [];
 for (const [id, file] of caseFiles) {
   const snapshot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
@@ -41,10 +37,10 @@ async function startMock(responder) {
       const out = responder(body, i);
       const payload = {
         id: `mock-${i + 1}`,
-        model: out.model ?? body.model,
         choices: [{ index: 0, message: { role: 'assistant', content: out.content }, finish_reason: 'stop' }],
         usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 },
       };
+      if (!out.omitModel) payload.model = out.model ?? body.model;
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(payload));
     } catch (err) {
@@ -89,15 +85,19 @@ test('mock 正常 JSON：退出 0；与确定性引擎逐项一致；证据绑�
   try {
     const r = await runEval(mock.url, outdir);
     assert.equal(r.code, 0, r.stderr + r.stdout);
-    assert.equal(mock.state.count, 4);
+    assert.equal(mock.state.count, cases.length);
     const rec = readRecord(outdir);
     assert.equal(rec.model, 'mock-model');
-    assert.equal(rec.passed, 4);
-    assert.equal(rec.total, 4);
+    assert.equal(rec.passed, cases.length);
+    assert.equal(rec.total, cases.length);
     assert.equal(rec.allPassed, true);
     assert.equal(rec.promptSha256, promptSha);
     assert.equal(rec.guardHashes['V001-3v3-fully-connected.mjs'],
       crypto.createHash('sha256').update(fs.readFileSync(path.join(REPO_ROOT, 'guards/V001-3v3-fully-connected.mjs'))).digest('hex'));
+    assert.ok(rec.guardHashes['V004-crystal-load-cap.json'], 'guardHashes must include .json DSL rules');
+    assert.ok(/^[0-9a-f]{64}$/.test(rec.engineHashes['lib/rule-dsl.mjs']), 'engineHashes includes DSL interpreter');
+    assert.ok(/^[0-9a-f]{64}$/.test(rec.ruleCatalogSha256));
+    assert.equal(rec.promptFile, 'prompts/review-v2.md');
     assert.ok(rec.gitCommit === null || /^[0-9a-f]{40}$/.test(rec.gitCommit));
     assert.ok(typeof rec.gitDirty === 'boolean' || rec.gitDirty === null);
     rec.cases.forEach((c, i) => {
@@ -109,8 +109,9 @@ test('mock 正常 JSON：退出 0；与确定性引擎逐项一致；证据绑�
       assert.equal(c.modelMismatch, false);
       assert.equal(c.response.responseModel, 'mock-model');
       assert.equal(c.parseError, null);
+      assert.ok(/^[0-9a-f]{64}$/.test(c.requestBodySha256));
     });
-    assert.equal(rec.cases[0].snapshotSha256, rec.snapshotHashes['01']);
+    assert.equal(rec.cases[0].snapshotSha256, rec.snapshotHashes['00']);
   } finally {
     await mock.close();
     rm(outdir);
@@ -154,7 +155,7 @@ test('mock 空 reason / 121 字 reason：该例 ok=false，有 parseError，退�
       assert.ok(rec.cases[0].parseError, label);
       if (label === 'empty') assert.match(rec.cases[0].parseError, /non-empty/);
       else assert.match(rec.cases[0].parseError, /<= 120/);
-      assert.equal(rec.passed, 3);
+      assert.equal(rec.passed, cases.length - 1);
     } finally {
       await mock.close();
       rm(outdir);
@@ -178,7 +179,7 @@ test('mock 错 hits（少报/未知 id）：与引擎不一致或 parseError，�
     assert.equal(rec.cases[0].parseError, null);
     assert.deepEqual(rec.cases[0].parsed.hits, ['V001']);
     assert.deepEqual(rec.cases[0].engine.failedIds, goodHits(cases[0]));
-    assert.equal(rec.passed, 3);
+    assert.equal(rec.passed, cases.length - 1);
   } finally {
     await mock.close(); rm(outdir);
   }
@@ -215,8 +216,28 @@ test('mock 响应 model 与请求不一致：modelMismatch=true，该次验证�
     assert.equal(rec.cases[0].ok, false);
     assert.equal(rec.cases[0].response.responseModel, 'other-model-v0');
     assert.equal(rec.cases[0].parseError, null);
-    assert.equal(rec.passed, 3);
+    assert.equal(rec.cases[0].parseError, null);
+    assert.equal(rec.passed, cases.length - 1);
     assert.match(r.stdout, /MODEL MISMATCH/);
+  } finally {
+    await mock.close(); rm(outdir);
+  }
+});
+
+test('mock 响应缺少 model 字段：严格判 modelMismatch=true，该次无效，退出 1', async () => {
+  const outdir = tmp();
+  const mock = await startMock((body, i) => ({
+    ...validResponder(body, i),
+    ...(i === 0 ? { omitModel: true } : {}),
+  }));
+  try {
+    const r = await runEval(mock.url, outdir);
+    assert.equal(r.code, 1, r.stderr + r.stdout);
+    const rec = readRecord(outdir);
+    assert.equal(rec.cases[0].modelMismatch, true);
+    assert.equal(rec.cases[0].ok, false);
+    assert.equal(rec.cases[0].response.responseModel, null);
+    assert.equal(rec.passed, cases.length - 1);
   } finally {
     await mock.close(); rm(outdir);
   }
@@ -234,7 +255,39 @@ test('summary.json 按 model 合并：先后单跑 mock-a 与 mock-b 都保留',
     assert.equal(r.code, 0, r.stderr + r.stdout);
     sum = JSON.parse(fs.readFileSync(path.join(outdir, 'summary.json'), 'utf8'));
     assert.deepEqual(sum.models.map((m) => m.model).sort(), ['mock-a', 'mock-b']);
-    assert.ok(sum.models.every((m) => m.allPassed && m.passed === 4));
+    assert.ok(sum.models.every((m) => m.allPassed && m.passed === cases.length));
+  } finally {
+    await mock.close(); rm(outdir);
+  }
+});
+
+test('guardHashes 变化时，即使 prompt/snapshot 哈希未变也归档旧模型记录与 summary', async () => {
+  const outdir = tmp();
+  const mock = await startMock(validResponder);
+  try {
+    let r = await runEval(mock.url, outdir);
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    // Simulate a record produced under a different guard set with fixed timestamp.
+    const recFile = path.join(outdir, 'mock-model.json');
+    const rec = JSON.parse(fs.readFileSync(recFile, 'utf8'));
+    rec.guardHashes = { 'tampered.mjs': '0'.repeat(64) };
+    rec.startedAt = '2026-02-03T04:05:06.000Z';
+    fs.writeFileSync(recFile, JSON.stringify(rec), 'utf8');
+    const sumFile = path.join(outdir, 'summary.json');
+    const sum = JSON.parse(fs.readFileSync(sumFile, 'utf8'));
+    sum.guardHashes = { 'tampered.mjs': '0'.repeat(64) };
+    sum.generatedAt = '2026-02-03T04:05:07.000Z';
+    fs.writeFileSync(sumFile, JSON.stringify(sum), 'utf8');
+
+    r = await runEval(mock.url, outdir);
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    assert.ok(fs.existsSync(path.join(outdir, 'archive/2026-02-03T04-05-06-000Z/mock-model.json')));
+    assert.ok(fs.existsSync(path.join(outdir, 'archive/2026-02-03T04-05-07-000Z/summary.json')));
+    const fresh = readRecord(outdir);
+    const recAfter = JSON.parse(fs.readFileSync(recFile, 'utf8'));
+    assert.equal(fresh.guardHashes['V001-3v3-fully-connected.mjs'], recAfter.guardHashes['V001-3v3-fully-connected.mjs']);
+    const freshSum = JSON.parse(fs.readFileSync(sumFile, 'utf8'));
+    assert.deepEqual(freshSum.models.map((m) => m.model), ['mock-model']);
   } finally {
     await mock.close(); rm(outdir);
   }
@@ -260,6 +313,39 @@ test('旧 prompt/snapshot 记录被移到 archive/<旧时间戳>/ 后再写新�
     const sum = JSON.parse(fs.readFileSync(path.join(outdir, 'summary.json'), 'utf8'));
     assert.deepEqual(sum.models.map((m) => m.model), ['mock-model']);
     assert.match(r.stdout, /archived stale/);
+  } finally {
+    await mock.close(); rm(outdir);
+  }
+});
+
+test('verifyModelEvidence 离线复核 mock 证据通过，并识破篡改响应/改判 ok', async () => {
+  const { verifyModelEvidence } = await import('../lib/verify-evidence.mjs');
+  const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-verify-mock-'));
+  const mock = await startMock((body, i) => ({ content: answer(cases[i]) }));
+  try {
+    const r = await runEval(mock.url, outdir);
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    const ok1 = await verifyModelEvidence({ modelRunsDir: outdir });
+    assert.equal(ok1.ok, true, ok1.problems.join('; '));
+    assert.equal(ok1.stats.modelRecordsChecked, 1);
+    assert.equal(ok1.stats.caseResultsChecked, cases.length);
+
+    // Tamper 1: change stored model raw content to wrong answer but keep ok/parsed.
+    const rec = readRecord(outdir);
+    rec.cases[1].response.content = JSON.stringify({ overall: 'PASS', hits: [], reason: '伪造通过' });
+    fs.writeFileSync(path.join(outdir, 'mock-model.json'), JSON.stringify(rec, null, 2), 'utf8');
+    const bad1 = await verifyModelEvidence({ modelRunsDir: outdir });
+    assert.equal(bad1.ok, false);
+    assert.match(bad1.problems.join('\n'), /parsed|ok=/);
+
+    // Tamper 2: restore content, directly flip ok to fake opposite verdict.
+    rec.cases[1].response.content = answer(cases[1]);
+    rec.cases[0].ok = !rec.cases[0].ok;
+    rec.passed = rec.cases.filter((x) => x.ok).length;
+    fs.writeFileSync(path.join(outdir, 'mock-model.json'), JSON.stringify(rec, null, 2), 'utf8');
+    const bad2 = await verifyModelEvidence({ modelRunsDir: outdir });
+    assert.equal(bad2.ok, false);
+    assert.match(bad2.problems.join('\n'), /疑似人工改判|ok=/);
   } finally {
     await mock.close(); rm(outdir);
   }

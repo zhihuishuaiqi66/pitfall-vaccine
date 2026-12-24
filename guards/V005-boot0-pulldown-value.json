@@ -1,0 +1,22 @@
+{
+  "schema": "pitfall-vaccine.rule.v1",
+  "id": "V005",
+  "title": "BOOT0 下拉电阻阻值须在 1kΩ–100kΩ",
+  "severity": "error",
+  "learnedFrom": "cases/05-boot0-pull-strength/",
+  "tags": ["drc=0", "bom", "parameter", "boot"],
+  "description": "项目工程经验阈值（非国标强制值）：BOOT0 到 GND 需 1 颗 [1kΩ, 100kΩ] 下拉电阻，且 U1.44 在 BOOT0、未直连 GND、BOOT0 与 GND 无直接公共短路节点。补 V002 只查拓扑不查阻值的盲区（10MΩ 弱下拉仍过拓扑检查）。",
+  "failMessage": "BOOT0 缺少阻值在 [1kΩ, 100kΩ] 的有效下拉电阻（弱下拉/阻值错误/无 BOM 值/直接短路）",
+  "when": {
+    "op": "not",
+    "of": {
+      "op": "pull_resistor",
+      "net": "BOOT0",
+      "toNet": "GND",
+      "min": "1kΩ",
+      "max": "100kΩ",
+      "minCount": 1,
+      "targetPin": "U1.44"
+    }
+  }
+}

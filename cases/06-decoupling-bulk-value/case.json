@@ -1,0 +1,19 @@
+{
+  "id": "06",
+  "slug": "decoupling-bulk-value",
+  "title": "3V3 去耦储能电容被换小（10uF 变 1nF，DRC=0）",
+  "vaccine": "V006",
+  "bad": "bad.snapshot.json",
+  "fixed": "fixed.snapshot.json",
+  "tags": [
+    "drc=0",
+    "parameter"
+  ],
+  "symptom": "在带 GND 铺铜的工程副本里把 3V3 储能电容 C2 的 Value 覆盖为 \"1nF\" 后重抓：3V3 与 GND 网络引脚数完全不变，DRC 0 error / 0 warning / score 100，failIds=[V006]。",
+  "rootCause": "原设计 3V3↔GND 有 C2=10uF（储能段）和 C3–C6=100nF（高频段）。C2 被错换成 1nF 后高频电容仍在（C3–C6 共 4 颗 100nF），但 1uF–47uF 储能段从 1 颗变成 0 颗。只数电容个数或只看 DRC 都会漏掉频段结构缺失。",
+  "fix": "在同一坏副本上恢复原始 P1.esch2（C2 回到 10uF）后重抓，V006 与其他疫苗全 PASS。",
+  "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时副本 P1.esch2 注入 C2 Value=1nF 并加同一 GND POUR 后重抓；fixed 恢复原始 P1.esch2 后重抓。高频段 [10nF,1uF]≥2 颗、储能段 [1uF,47uF]≥1 颗均为项目可配置工程经验阈值。",
+  "expectedFailIds": [
+    "V006"
+  ]
+}

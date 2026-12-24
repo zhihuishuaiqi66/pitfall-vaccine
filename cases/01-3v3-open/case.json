@@ -6,8 +6,12 @@
   "bad": "bad.snapshot.json",
   "fixed": "fixed.snapshot.json",
   "symptom": "从 Rev2 副本删掉 10 条 3V3 走线后重新 capture：D004 net \"3V3\" is not fully routed (16 pads in 11 disconnected groups)，同时仍有 D006；tracks 445→435，score 96→84（1 error，1 warning）。",
-  "rootCause": "不是原理图少连引脚（136 个网表引脚不变）；是 3V3 的 16 个焊盘在 PCB 铜上分成 11 个互不相通的岛。",
+  "rootCause": "不是原理图少连引脚（网表连接不变：3V3 仍有 16 个引脚）；是 3V3 的 16 个焊盘在 PCB 铜上分成 11 个互不相通的岛。",
   "fix": "fixed 是健康副本：恢复 445 条走线，并在工程副本里加 GND POUR（pours=1）后重 capture，DRC 0 error / 0 warning（score 100）。",
   "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时目录复制 fixtures/stm32f103-rev2/project、删掉 10 条 3V3 LINE 记录（id 见 bad.snapshot.json 的 fixture.deletedLineIds）后重 capture。没有再往快照里手塞 D004 文本。历史 19:14 的那次 D004 见 incident-2026-12-23-1914.md（原 log 已被覆盖）。",
-  "historicalNote": "第一次观察到同类 D004 是 2026-12-23 19:14 的会话构建输出：当时 tracks=339、vias=9；19:28 最终修复版是 445/17。本病例的回归副本基于最终版删 10 条线，D004 文本与组数相同，分数同为 84。"
+  "historicalNote": "第一次观察到同类 D004 是 2026-12-23 19:14 的会话构建输出：当时 tracks=339、vias=9；19:28 最终修复版是 445/17。本病例的回归副本基于最终版删 10 条线，D004 文本与组数相同，分数同为 84。",
+  "expectedFailIds": [
+    "V001",
+    "V003"
+  ]
 }

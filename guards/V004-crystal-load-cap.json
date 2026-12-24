@@ -1,0 +1,37 @@
+{
+  "schema": "pitfall-vaccine.rule.v1",
+  "id": "V004",
+  "title": "晶振负载电容容值必须在 5pF–47pF",
+  "severity": "error",
+  "learnedFrom": "cases/04-crystal-cap-unit/",
+  "tags": ["drc=0", "bom", "parameter", "crystal"],
+  "description": "项目工程经验阈值（可在规则 JSON 的 min/max 调整，非国标强制值）：OSC_IN/OSC_OUT 到 GND 的负载电容各需 1 颗，容值在 [5pF, 47pF] 内，防止把 22pF 错写/错选成 22uF 这类单位错误。",
+  "failMessage": "晶振 OSC_IN/OSC_OUT 负载电容缺失或容值超出 [5pF, 47pF]（警惕 pF 写成 uF 的单位错误）",
+  "when": {
+    "op": "any",
+    "of": [
+      {
+        "op": "not",
+        "of": {
+          "op": "cap_between_nets",
+          "netA": "OSC_IN",
+          "netB": "GND",
+          "min": "5pF",
+          "max": "47pF",
+          "minCount": 1
+        }
+      },
+      {
+        "op": "not",
+        "of": {
+          "op": "cap_between_nets",
+          "netA": "OSC_OUT",
+          "netB": "GND",
+          "min": "5pF",
+          "max": "47pF",
+          "minCount": 1
+        }
+      }
+    ]
+  }
+}

@@ -8,5 +8,9 @@
   "symptom": "从 Rev2 副本删掉全部 4 条 BOOT0 走线后重新 capture：D004 net \"BOOT0\" is not fully routed (2 pads in 2 disconnected groups)；tracks 445→441，score 96→84（1 error，1 warning D006）。",
   "rootCause": "原理图网表仍有 R2.1 与 U1.44（下拉拓扑看起来对），但 PCB 铜上 BOOT0 的两个焊盘各自孤立；旧 V002 仅看网表会漏报这种“物理开断”。",
   "fix": "恢复 445 条走线并在工程副本里加 GND POUR 后重 capture：BOOT0 在 PCB 网表含 U1.44/R2.1，DRC 无 D004；健康参考的 DRC 0 error / 0 warning（score 100）。",
-  "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时目录复制 fixture、删掉全部 BOOT0 LINE 记录（4 条，id 见 bad.snapshot.json 的 fixture.deletedLineIds）后重 capture。没有改 nets 文本、没有手写 D004。"
+  "fixtureNote": "bad 由 scripts/build-cases.mjs 在临时目录复制 fixture、删掉全部 BOOT0 LINE 记录（4 条，id 见 bad.snapshot.json 的 fixture.deletedLineIds）后重 capture。没有改 nets 文本、没有手写 D004。",
+  "expectedFailIds": [
+    "V002",
+    "V003"
+  ]
 }

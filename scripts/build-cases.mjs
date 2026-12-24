@@ -3,6 +3,16 @@
 // fixture. Every fault / treatment is made on a TEMP COPY of the project; the
 // committed fixture itself is never modified. Run: node scripts/build-cases.mjs
 //
+// Fault sources (all re-captured from edited .epcb2 / .esch2, never hand-edited snapshots):
+//   01 bad: delete 10 3V3 LINE records (.epcb2) -> D004 3V3 (16 pads / 11 groups) + D006
+//   02 bad: delete 4 BOOT0 LINE records (.epcb2) -> D004 BOOT0 (2 pads / 2 groups) + D006
+//   03 bad: untouched actual capture of fixtures/stm32f103-rev2/project -> D006 only
+//   04 bad: .esch2 C8 parameter Value = "22uF" (pF/uF unit mistake) -> DRC 0/0/100, V004 only
+//   05 bad: .esch2 R2 parameter Value = "10M" (weak pulldown)      -> DRC 0/0/100, V005 only
+//   06 bad: .esch2 C2 parameter Value = "1nF" (bulk gone)          -> DRC 0/0/100, V006 only
+// Healthy / fixed: same temp project copies with fault source reverted + one GND
+// POUR record appended to .epcb2 (derived-treatment, not an EDA GUI pour run).
+//
 // Provenance:
 //   actual capture = fixtures/stm32f103-rev2/project (final board: 0 error, 1 warning D006)
 //   03 bad  = that actual capture (no pour)
@@ -21,12 +31,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { captureSnapshot, REPO_ROOT, snapshotHash, contentHash } from '../lib/snapshot.mjs';
+import { checkSnapshot } from '../lib/guards.mjs';
 
 const sourceProject = path.join(REPO_ROOT, 'fixtures/stm32f103-rev2/project');
 const sourceDesign = path.join(REPO_ROOT, 'fixtures/stm32f103-rev2/design.json');
 const casesDir = path.join(REPO_ROOT, 'cases');
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pitfall-vaccine-cases-'));
+let tmpRoot = null;
 
 // Selected by a deterministic greedy deletion on the final Rev2 board: walk
 // the 3V3 LINE records in file order, remove the first whose deletion raises
@@ -78,7 +90,7 @@ function filterPcbLines(projectDir, predicate) {
   return removed;
 }
 
-function appendGndPour(projectDir) {
+export function appendGndPour(projectDir) {
   const file = pcbFileOf(projectDir);
   const head = { type: 'POUR', ticket: 99999, id: 'pvtreatmentgnd01' };
   const body = {
@@ -102,7 +114,110 @@ function expect(cond, message) {
   if (!cond) throw new Error(message);
 }
 
-try {
+const SCH_REL = path.join('sch', 'Schematic1', 'P1.esch2');
+
+// Iterative (non-recursive) directory copy — avoids Node cpSync native recursion
+// issues on certain LCEDA-Pro folder layouts and handles deep trees safely.
+export function copyDirSafe(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  const queue = [['', src, dest]];
+  while (queue.length) {
+    const [rel, s, d] = queue.shift();
+    for (const e of fs.readdirSync(s, { withFileTypes: true })) {
+      const sp = path.join(s, e.name);
+      const dp = path.join(d, e.name);
+      if (e.isDirectory()) {
+        fs.mkdirSync(dp, { recursive: true });
+        queue.push([path.join(rel, e.name), sp, dp]);
+      } else if (e.isFile()) {
+        fs.copyFileSync(sp, dp);
+      }
+    }
+  }
+}
+
+function listEschFiles(projectDir) {
+  const root = path.join(projectDir, 'sch');
+  const out = [];
+  const stack = [root];
+  while (stack.length) {
+    const d = stack.pop();
+    let ents;
+    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { continue; }
+    for (const e of ents) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) stack.push(p);
+      else if (e.isFile() && e.name.endsWith('.esch2')) out.push(p);
+    }
+  }
+  return out.sort();
+}
+
+// Inject (or update) an instance-level Value ATTR on a component in a .esch2
+// TEMP COPY, mirroring editing the component's "Value" field in the EDA properties
+// panel. Searches all schematic pages under sch/, locates the enclosing SCH_PAGE
+// block, and inserts the record inside that block (before the next DOCHEAD).
+// Deterministic ticket/id so rebuilds are byte-identical.
+export function injectSchValue(projectDir, ref, value, attrId, ticket) {
+  const files = listEschFiles(projectDir);
+  for (const file of files) {
+    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean);
+    const parsed = lines.map(parseLine);
+    let curDocType = null, curDocStart = 0, maxTicket = 0;
+    const blocks = [];
+    parsed.forEach((rec, i) => {
+      if (!rec) return;
+      if (rec.head.type === 'DOCHEAD') {
+        if (curDocType !== null) blocks[blocks.length - 1].end = i;
+        curDocType = rec.body?.docType || null;
+        curDocStart = i;
+        blocks.push({ start: i, end: lines.length, docType: curDocType });
+      }
+      if (rec.head.ticket > maxTicket) maxTicket = rec.head.ticket;
+    });
+    for (const blk of blocks) {
+      if (blk.docType !== 'SCH_PAGE') continue;
+      let cid = null, templateBody = null, foundLineIndex = -1, foundHead = null;
+      for (let i = blk.start; i < blk.end; i++) {
+        const rec = parsed[i];
+        if (!rec || rec.head.type !== 'ATTR' || !rec.body) continue;
+        if (rec.body.key === 'Designator' && rec.body.value === ref) {
+          cid = String(rec.body.parentId);
+          templateBody = rec.body;
+        }
+      }
+      if (!cid || !templateBody) continue;
+      for (let i = blk.start; i < blk.end; i++) {
+        const rec = parsed[i];
+        if (rec?.head.type === 'ATTR' && rec.body?.key === 'Value' && String(rec.body.parentId) === cid) {
+          foundLineIndex = i; foundHead = rec.head;
+        }
+      }
+      let mode = 'appended';
+      const finalId = foundLineIndex >= 0 ? foundHead.id : attrId;
+      const finalTicket = foundLineIndex >= 0 ? foundHead.ticket : Math.max(maxTicket + 1, ticket);
+      if (foundLineIndex >= 0) {
+        mode = 'updated';
+        const body = { ...templateBody, ...parsed[foundLineIndex].body, key: 'Value', value: String(value), parentId: cid, valueVisible: true };
+        lines[foundLineIndex] = `${JSON.stringify(foundHead)}||${JSON.stringify(body)}|`;
+      } else {
+        const body = { ...templateBody, key: 'Value', value: String(value), parentId: cid, valueVisible: true };
+        lines.splice(blk.end, 0, `${JSON.stringify({ type: 'ATTR', ticket: finalTicket, id: attrId })}||${JSON.stringify(body)}|`);
+      }
+      fs.writeFileSync(file, `${lines.join('\n')}\n`, 'utf8');
+      return { ref, cid, value: String(value), attrId: finalId, ticket: finalTicket, mode, file: path.relative(projectDir, file).split(path.sep).join('/') };
+    }
+  }
+  throw new Error(`component ${ref} Designator ATTR not found in any SCH_PAGE under ${projectDir}/sch`);
+}
+
+function restoreOriginalSchematic(projectDir) {
+  fs.copyFileSync(path.join(sourceProject, SCH_REL), path.join(projectDir, SCH_REL));
+}
+
+export async function main() {
+  tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pitfall-vaccine-cases-'));
+  try {
   // --- real capture ----------------------------------------------------------
   const actual = captureSnapshot(sourceProject, { designFile: sourceDesign });
   expect(actual.stats.components === 22, 'expected 22 components');
@@ -115,6 +230,10 @@ try {
   expect(actual.drc.errors === 0 && actual.drc.warnings === 1 && actual.drc.score === 96, 'expected real DRC 0/1/96');
   expect(actual.drc.findings.length === 1 && actual.drc.findings[0].code === 'D006', 'expected only D006 on the real board');
   expect(actual.fixture?.kind === 'actual-capture', 'real capture must carry fixture actual-capture');
+  expect(Array.isArray(actual.bom) && actual.bom.length === 22, 'expected bom to have 22 physical components');
+  expect(actual.bom.find((b) => b.ref === 'C8')?.value === '22pF', 'C8 baseline value 22pF');
+  expect(actual.bom.find((b) => b.ref === 'C2')?.value === '10uF', 'C2 baseline value 10uF');
+  expect(actual.bom.find((b) => b.ref === 'R2')?.value === '10k', 'R2 baseline value 10k');
   console.log('actual:', {
     components: actual.stats.components, componentPins: actual.stats.componentPins,
     powerFlagPins: actual.stats.powerFlagPins, noConnectPins: actual.stats.noConnectPins,
@@ -169,6 +288,62 @@ try {
   expect(d4b && d4b.msg.includes('2 pads in 2 disconnected groups'), `case02 D004 text: ${d4b && d4b.msg}`);
   expect(c2.stats.tracks === 441 && c2.drc.errors === 1 && c2.drc.warnings === 1 && c2.drc.score === 84, 'case02 self-consistent counts');
 
+  // --- cases 04 / 05 / 06: BOM parameter faults that DRC=0 cannot see ---------
+  const paramCases = [
+    {
+      num: '04', dirName: '04-crystal-cap-unit', slugLabel: 'crystal-cap-unit', vaccine: 'V004',
+      ref: 'C8', value: '22uF', attrId: 'pvvaluec8fault1', ticket: 90004,
+      originValue: '22pF', label: 'C8 Value 22pF→22uF（pF 误写成 uF）',
+      why: 'OSC_IN↔GND 负载电容从 22pF 被覆盖为 22uF（容值放大 1000 倍）',
+    },
+    {
+      num: '05', dirName: '05-boot0-pull-strength', slugLabel: 'boot0-pull-strength', vaccine: 'V005',
+      ref: 'R2', value: '10M', attrId: 'pvvaluer2fault02', ticket: 90005,
+      originValue: '10k', label: 'R2 Value 10k→10M（下拉弱到 10MΩ）',
+      why: 'BOOT0 下拉电阻从 10kΩ 被覆盖为 10MΩ（拓扑上仍是电阻接 GND，阻值却失去抗干扰能力）',
+    },
+    {
+      num: '06', dirName: '06-decoupling-bulk-value', slugLabel: 'decoupling-bulk-value', vaccine: 'V006',
+      ref: 'C2', value: '1nF', attrId: 'pvvaluec2fault03', ticket: 90006,
+      originValue: '10uF', label: 'C2 Value 10uF→1nF（3V3 储能电容被换小）',
+      why: '3V3 主储能电容 C2 从 10uF 被覆盖为 1nF（高频 100nF 仍在，但 1uF–47uF 储能段消失）',
+    },
+  ];
+  const built = { healthy, '01': c1, '02': c2, '03': actual };
+  for (const pc of paramCases) {
+    const dir = copyProject(`case${pc.num}`);
+    const inj = injectSchValue(dir, pc.ref, pc.value, pc.attrId, pc.ticket);
+    // Give the fault copy the same GND pour as healthy so D006/pour does not
+    // co-fire and we isolate the parameter-level fault (DRC stays 0/0/100).
+    appendGndPour(dir);
+    const badWithPour = captureSnapshot(dir, { designFile: sourceDesign });
+    badWithPour.project.source = `derived: fixtures/stm32f103-rev2/project with .esch2 ${pc.ref} Value=${pc.value}`;
+    badWithPour.fixture = {
+      kind: 'derived-fault',
+      derivedFrom: 'fixtures/stm32f103-rev2/project',
+      method: `temp copy: append/update .esch2 ATTR Value on ${pc.ref} to "${pc.value}" (EDA property-panel value override equivalent) and add the same healthy GND POUR record, re-captured`,
+      valueOverride: inj,
+      why: pc.why,
+    };
+
+    // Treatment on that SAME bad project copy: restore original schematic .esch2
+    // (removes the Value override) while keeping the GND pour, then re-capture.
+    restoreOriginalSchematic(dir);
+    const fixed = captureSnapshot(dir, { designFile: sourceDesign });
+    fixed.project.source = healthy.project.source;
+    fixed.fixture = healthy.fixture;
+    expect(JSON.stringify(fixed) === JSON.stringify(healthy), `case ${pc.num} fixed after schematic revert must equal healthy`);
+
+    expect(badWithPour.drc.errors === 0 && badWithPour.drc.warnings === 0 && badWithPour.drc.score === 100, `${pc.num} bad DRC must stay 0/0/100`);
+    expect(badWithPour.drc.findings.length === 0 && badWithPour.pcb.pours === 1 && badWithPour.pcb.tracks === 445, `${pc.num} bad has clean copper/pour`);
+    const bVal = badWithPour.bom.find((b) => b.ref === pc.ref);
+    expect(bVal && bVal.value === pc.value && bVal.valueSource === 'schematic.Value', `${pc.num} bad bom override read from schematic.Value`);
+
+    writeSnapshot(path.join(casesDir, pc.dirName, 'bad.snapshot.json'), badWithPour);
+    writeSnapshot(path.join(casesDir, pc.dirName, 'fixed.snapshot.json'), fixed);
+    built[pc.num] = badWithPour;
+  }
+
   // --- write -----------------------------------------------------------------
   writeSnapshot(path.join(casesDir, '00-healthy.snapshot.json'), healthy);
   writeSnapshot(path.join(casesDir, '01-3v3-open/bad.snapshot.json'), c1);
@@ -178,10 +353,34 @@ try {
   writeSnapshot(path.join(casesDir, '03-no-pour/bad.snapshot.json'), actual);
   writeSnapshot(path.join(casesDir, '03-no-pour/fixed.snapshot.json'), healthy);
 
+  // Machine-check engine verdicts for every snapshot right after building.
+  const expectedFails = {
+    healthy: [], '01': ['V001', 'V003'], '02': ['V002', 'V003'], '03': ['V003'],
+    '04': ['V004'], '05': ['V005'], '06': ['V006'],
+  };
+  for (const [key, expFail] of Object.entries(expectedFails)) {
+    const snap = key === 'healthy' ? built.healthy : built[key];
+    const rep = await checkSnapshot(snap);
+    expect(rep.overall === (expFail.length ? 'FAIL' : 'PASS') && rep.errorIds.length === 0,
+      `engine overall mismatch for ${key}: ${rep.overall} ${JSON.stringify(rep.results)}`);
+    expect(JSON.stringify([...rep.failIds].sort()) === JSON.stringify(expFail),
+      `engine failIds mismatch for ${key}: got ${JSON.stringify(rep.failIds)} expected ${JSON.stringify(expFail)}`);
+  }
+  console.log('engine verdict self-check passed for healthy + all 6 bad cases');
+
   // Standard file-bytes SHA-256 (sha256sum -c compatible), not the canonical JSON hash.
   const hbytes = fs.readFileSync(path.join(casesDir, '00-healthy.snapshot.json'));
   fs.writeFileSync(path.join(casesDir, '00-healthy.sha256.txt'), `${crypto.createHash('sha256').update(hbytes).digest('hex')}  cases/00-healthy.snapshot.json\n`, 'utf8');
-  console.log('cases rebuilt in', tmpRoot);
-} finally {
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+    console.log('cases rebuilt in', tmpRoot);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+    tmpRoot = null;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(`build-cases: ${err.stack || err.message}`);
+    process.exitCode = 1;
+  });
 }

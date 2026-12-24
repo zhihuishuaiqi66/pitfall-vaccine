@@ -1,0 +1,847 @@
+{
+  "schema": "pitfall-vaccine.snapshot.v1",
+  "project": {
+    "name": "STM32F103_MinSystem_Rev2",
+    "source": "derived: fixtures/stm32f103-rev2/project (held-out synthesis fixture)"
+  },
+  "sources": {
+    "projectFiles": [
+      {
+        "path": "STM32F103_MinSystem_Rev2.eprj3",
+        "sha256": "d98b3d59435244d20699f3c89e38695435bc87c681a86da8ef7bf7fbcf536c12"
+      },
+      {
+        "path": "pcb/PCB1.epcb2",
+        "sha256": "9ab063eb6032c79c516d7029581bfb7ba0be926de7a707bba9cad7f754826f86"
+      },
+      {
+        "path": "sch/Schematic1/P1.esch2",
+        "sha256": "c3fbc7b9529715a2b3535a5ccf5bce0e74ed4ae53bd11578e6efaf6b2abacd31"
+      },
+      {
+        "path": "sch/Schematic1/Schematic1.ecfg",
+        "sha256": "d67a809dfc878bf4b517b37bf5bcc5cf236ec7c94ef0367d911c30279794f894"
+      },
+      {
+        "path": "sch/Schematic1/Schematic1.evar",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "design": {
+      "path": "fixtures/stm32f103-rev2/design.json",
+      "sha256": "d4ae626a71c377e4715b476205ba23b0f8f83d49597ad78b588c790f469bb1d9"
+    },
+    "rulesUsed": {
+      "clearance": 6,
+      "minTrack": 8,
+      "edge": 10,
+      "minDrill": 12,
+      "minRing": 4,
+      "minAngle": 45
+    },
+    "pourNet": "GND",
+    "generatedBy": "pitfall-vaccine snapshot (offline eprj3 parser + DRC)",
+    "bomValuePolicy": "bom[].valueSource: schematic.Value > schematic.Name(非泛型) > design.parts > schematic.DeviceName(非泛型) > mpn-pattern(限定料号规则推断)"
+  },
+  "components": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "D1",
+    "D2",
+    "J1",
+    "J2",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "SW1",
+    "U1",
+    "U2",
+    "X1"
+  ],
+  "bom": [
+    {
+      "ref": "C1",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "10uF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "10uF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "100nF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "100nF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "100nF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "100nF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "100nF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "NRST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "22pF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "OSC_IN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C9",
+      "kind": "capacitor",
+      "symbol": "CAP",
+      "value": "22pF",
+      "valueSource": "design.parts",
+      "footprint": "C0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "OSC_OUT",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "D1",
+      "kind": "led",
+      "symbol": "LED",
+      "value": "PWR_GREEN",
+      "valueSource": "design.parts",
+      "footprint": "LED0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "LED_PWR_A",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "D2",
+      "kind": "led",
+      "symbol": "LED",
+      "value": "STAT_RED",
+      "valueSource": "design.parts",
+      "footprint": "LED0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "LED_STAT_A",
+        "2": "PC13_LED"
+      }
+    },
+    {
+      "ref": "J1",
+      "kind": "connector",
+      "symbol": "SWD_4P",
+      "value": "SWD",
+      "valueSource": "design.parts",
+      "footprint": "HDR-4_L9.9-W2.3-P2.54",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "SWDIO",
+        "3": "SWCLK",
+        "4": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "kind": "connector",
+      "symbol": "POWER_2P",
+      "value": "5V IN",
+      "valueSource": "design.parts",
+      "footprint": "HDR-2_L4.8-W2.3-P2.54",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "kind": "resistor",
+      "symbol": "RES",
+      "value": "10k",
+      "valueSource": "design.parts",
+      "footprint": "R0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "NRST"
+      }
+    },
+    {
+      "ref": "R2",
+      "kind": "resistor",
+      "symbol": "RES",
+      "value": "10k",
+      "valueSource": "design.parts",
+      "footprint": "R0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "BOOT0",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R3",
+      "kind": "resistor",
+      "symbol": "RES",
+      "value": "10k",
+      "valueSource": "design.parts",
+      "footprint": "R0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "BOOT1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R4",
+      "kind": "resistor",
+      "symbol": "RES",
+      "value": "10Ω",
+      "valueSource": "schematic.Value",
+      "footprint": "R0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "LED_PWR_A"
+      }
+    },
+    {
+      "ref": "R5",
+      "kind": "resistor",
+      "symbol": "RES",
+      "value": "1k",
+      "valueSource": "design.parts",
+      "footprint": "R0603",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "LED_STAT_A"
+      }
+    },
+    {
+      "ref": "SW1",
+      "kind": "switch",
+      "symbol": "RESET_KEY",
+      "value": "RESET",
+      "valueSource": "design.parts",
+      "footprint": "SW_4P-4_L7.1-W5.1-P3.56",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "pinNets": {
+        "1": "NRST",
+        "2": "NRST",
+        "3": "GND",
+        "4": "GND"
+      }
+    },
+    {
+      "ref": "U1",
+      "kind": "ic",
+      "symbol": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "valueSource": "design.parts",
+      "footprint": null,
+      "lcsc": "C8734",
+      "partNumber": "STM32F103C8T6",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48"
+      ],
+      "pinNets": {
+        "1": "3V3",
+        "2": "PC13_LED",
+        "3": null,
+        "4": null,
+        "5": "OSC_IN",
+        "6": "OSC_OUT",
+        "7": "NRST",
+        "8": "GND",
+        "9": "3V3",
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null,
+        "20": "BOOT1",
+        "21": null,
+        "22": null,
+        "23": "GND",
+        "24": "3V3",
+        "25": null,
+        "26": null,
+        "27": null,
+        "28": null,
+        "29": null,
+        "30": null,
+        "31": null,
+        "32": null,
+        "33": null,
+        "34": "SWDIO",
+        "35": "GND",
+        "36": "3V3",
+        "37": "SWCLK",
+        "38": null,
+        "39": null,
+        "40": null,
+        "41": null,
+        "42": null,
+        "43": null,
+        "44": "BOOT0",
+        "45": null,
+        "46": null,
+        "47": "GND",
+        "48": "3V3"
+      }
+    },
+    {
+      "ref": "U2",
+      "kind": "ic",
+      "symbol": "AMS1117-3.3",
+      "value": "AMS1117-3.3",
+      "valueSource": "schematic.Name",
+      "footprint": null,
+      "lcsc": "C6186",
+      "partNumber": "AMS1117-3.3",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "pinNets": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "5V",
+        "4": "3V3"
+      }
+    },
+    {
+      "ref": "X1",
+      "kind": "crystal",
+      "symbol": "XTAL",
+      "value": "8MHz",
+      "valueSource": "design.parts",
+      "footprint": "XTAL-2_L5.6-W4.1-P3.05",
+      "lcsc": null,
+      "partNumber": null,
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pinNets": {
+        "1": "OSC_IN",
+        "2": "OSC_OUT"
+      }
+    }
+  ],
+  "nets": {
+    "3V3": [
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "C6.1",
+      "J1.1",
+      "R1.1",
+      "R4.1",
+      "R5.1",
+      "U1.1",
+      "U1.24",
+      "U1.36",
+      "U1.48",
+      "U1.9",
+      "U2.2",
+      "U2.4"
+    ],
+    "5V": [
+      "C1.1",
+      "J2.1",
+      "U2.3"
+    ],
+    "BOOT0": [
+      "R2.1",
+      "U1.44"
+    ],
+    "BOOT1": [
+      "R3.1",
+      "U1.20"
+    ],
+    "GND": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "C9.2",
+      "D1.2",
+      "J1.4",
+      "J2.2",
+      "R2.2",
+      "R3.2",
+      "SW1.3",
+      "SW1.4",
+      "U1.23",
+      "U1.35",
+      "U1.47",
+      "U1.8",
+      "U2.1"
+    ],
+    "LED_PWR_A": [
+      "D1.1",
+      "R4.2"
+    ],
+    "LED_STAT_A": [
+      "D2.1",
+      "R5.2"
+    ],
+    "NRST": [
+      "C7.1",
+      "R1.2",
+      "SW1.1",
+      "SW1.2",
+      "U1.7"
+    ],
+    "OSC_IN": [
+      "C8.1",
+      "U1.5",
+      "X1.1"
+    ],
+    "OSC_OUT": [
+      "C9.1",
+      "U1.6",
+      "X1.2"
+    ],
+    "PC13_LED": [
+      "D2.2",
+      "U1.2"
+    ],
+    "SWCLK": [
+      "J1.3",
+      "U1.37"
+    ],
+    "SWDIO": [
+      "J1.2",
+      "U1.34"
+    ]
+  },
+  "unconnectedPins": [],
+  "noConnectPins": [
+    "U1.10",
+    "U1.11",
+    "U1.12",
+    "U1.13",
+    "U1.14",
+    "U1.15",
+    "U1.16",
+    "U1.17",
+    "U1.18",
+    "U1.19",
+    "U1.21",
+    "U1.22",
+    "U1.25",
+    "U1.26",
+    "U1.27",
+    "U1.28",
+    "U1.29",
+    "U1.3",
+    "U1.30",
+    "U1.31",
+    "U1.32",
+    "U1.33",
+    "U1.38",
+    "U1.39",
+    "U1.4",
+    "U1.40",
+    "U1.41",
+    "U1.42",
+    "U1.43",
+    "U1.45",
+    "U1.46"
+  ],
+  "pcb": {
+    "count": 1,
+    "name": "PCB1",
+    "pads": 96,
+    "tracks": 445,
+    "vias": 17,
+    "pours": 1,
+    "pourDetails": [
+      {
+        "kind": "POUR",
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_TREATMENT_POUR",
+        "pourType": {
+          "pourType": "SOLID",
+          "fineness": 8
+        },
+        "keepIsland": false,
+        "hasValidPolygon": true,
+        "pointCount": 4
+      }
+    ],
+    "nets": {
+      "3V3": [
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "J1.1",
+        "R1.1",
+        "R4.1",
+        "R5.1",
+        "U1.1",
+        "U1.24",
+        "U1.36",
+        "U1.48",
+        "U1.9",
+        "U2.2",
+        "U2.4"
+      ],
+      "5V": [
+        "C1.1",
+        "J2.1",
+        "U2.3"
+      ],
+      "BOOT0": [
+        "R2.1",
+        "U1.44"
+      ],
+      "BOOT1": [
+        "R3.1",
+        "U1.20"
+      ],
+      "GND": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "D1.2",
+        "J1.4",
+        "J2.2",
+        "R2.2",
+        "R3.2",
+        "SW1.3",
+        "SW1.4",
+        "U1.23",
+        "U1.35",
+        "U1.47",
+        "U1.8",
+        "U2.1"
+      ],
+      "LED_PWR_A": [
+        "D1.1",
+        "R4.2"
+      ],
+      "LED_STAT_A": [
+        "D2.1",
+        "R5.2"
+      ],
+      "NRST": [
+        "C7.1",
+        "R1.2",
+        "SW1.1",
+        "SW1.2",
+        "U1.7"
+      ],
+      "OSC_IN": [
+        "C8.1",
+        "U1.5",
+        "X1.1"
+      ],
+      "OSC_OUT": [
+        "C9.1",
+        "U1.6",
+        "X1.2"
+      ],
+      "PC13_LED": [
+        "D2.2",
+        "U1.2"
+      ],
+      "SWCLK": [
+        "J1.3",
+        "U1.37"
+      ],
+      "SWDIO": [
+        "J1.2",
+        "U1.34"
+      ]
+    }
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "score": 100,
+    "errors": 0,
+    "warnings": 0,
+    "findings": []
+  },
+  "stats": {
+    "components": 22,
+    "nets": 13,
+    "pins": 136,
+    "pinCount": 136,
+    "componentPins": 96,
+    "powerFlagPins": 40,
+    "noConnectPins": 31,
+    "unconnectedPins": 0,
+    "pads": 96,
+    "tracks": 445,
+    "vias": 17,
+    "pours": 1,
+    "drcErrors": 0,
+    "drcWarnings": 0,
+    "drcScore": 100
+  },
+  "fixture": {
+    "kind": "derived-fault",
+    "task": "T4-led-current-limit",
+    "role": "target-fault",
+    "method": "temp copy + healthy GND POUR + override target R4 Value=\"10Ω\" (expected target rule FAIL)",
+    "treatment": "re-captured via captureSnapshot; GND POUR added by script (not EDA GUI pour run)"
+  }
+}

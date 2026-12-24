@@ -1,4 +1,4 @@
-// V003 — the board must have a filled GND pour. The real Rev2 board had
+// V003 — the board must have a GND POUR record with a valid polygon (not just a FILL). The real Rev2 board had
 // copper but no pour (DRC D006). The healthy reference snapshot represents
 // the repaired copy (pours = 1, a valid GND POUR record, D006 removed).
 //
@@ -8,6 +8,7 @@ export default {
   id: 'V003',
   title: 'GND 必须有铺铜',
   severity: 'error',
+  ruleText: 'V003（GND 必须有铺铜）命中 FAIL 条件（满足任一）：drc.findings 有 code=="D006"；或 pcb.pours 不是正整数；或 pcb.pourDetails 是数组但其中没有 kind=="POUR"（FILL 不算）且 net 等于目标铺铜网络（默认 "GND"，可由 snapshot.config.pourNet 覆盖）且 hasValidPolygon===true 的条目。仅当 pcb.pourDetails 缺失（非数组）时退化为只查前两条（此种情况 PASS 但 summary 注明未核对网络）。其余情况 PASS。',
   learnedFrom: 'cases/03-no-pour/',
   config: { pourNet: 'GND' },
   check(snapshot) {
@@ -35,7 +36,7 @@ export default {
     // enough (all pours could belong to another net).
     const details = snapshot.pcb?.pourDetails;
     if (Array.isArray(details)) {
-      const targetPours = details.filter((p) => p && p.net === target && p.hasValidPolygon === true);
+      const targetPours = details.filter((p) => p && p.kind === 'POUR' && p.net === target && p.hasValidPolygon === true);
       if (!targetPours.length) {
         const others = [...new Set(details.map((p) => p && p.net).filter(Boolean))];
         return {
