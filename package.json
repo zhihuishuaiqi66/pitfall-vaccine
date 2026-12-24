@@ -11,7 +11,8 @@
     "test": "node tests/run-tests.mjs",
     "snapshot": "node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json --out cases/03-no-pour/bad.snapshot.json",
     "check": "node bin/vaccine.mjs check cases/00-healthy.snapshot.json",
-    "vaccinate": "node bin/vaccine.mjs test"
+    "vaccinate": "node bin/vaccine.mjs test",
+    "model-eval": "node scripts/model-eval.mjs --models deepseek-v4.1-flash,kimi-k3"
   },
   "engines": {
     "node": ">=20"
