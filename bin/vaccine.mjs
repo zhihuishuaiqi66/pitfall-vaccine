@@ -12,17 +12,18 @@ function usage() {
 
 用法：
   vaccine snapshot --project <文件夹工程> [--design <design.json>] [--out <file>]
-  vaccine check <snapshot.json> [--guard V001] [--json]
-  vaccine test [--case 01] [--json]
+  vaccine check <snapshot.json> [--guard V001] [--json] [--guards-dir <dir>]
+  vaccine test [--case 01] [--json] [--guards-dir <dir>]
   vaccine list
   vaccine case <01|02|03>
 
 说明：
   snapshot  从 .eprj3 文件夹工程离线算网表 + DRC，生成疫苗读的快照
-  check     对一份快照打疫苗（跑全部/指定护栏）；有任何 FAIL 时退出码 1
-  test      跑三个病例的「坏 FAIL → 修复 PASS」回归
+  check     对一份快照打疫苗：全过 0 / FAIL 命中 1 / 护栏异常 ERROR 2
+  test      跑三个病例的「坏 FAIL → 修复 PASS」回归（同样 0/1/2）
   list      列出已入库的疫苗护栏
-  case      打印某个病例的复盘卡`);
+  case      打印某个病例的复盘卡
+  --guards-dir <dir>  测试用：临时替换护栏目录（正常使用不需要）`);
 }
 
 function parseArgs(argv) {
@@ -44,6 +45,7 @@ async function main() {
   const [command, ...rest] = process.argv.slice(2);
   if (!command || ['-h', '--help', 'help'].includes(command)) return usage();
   const { opts, positional } = parseArgs(rest);
+  const guardsDir = opts['guards-dir'] ? path.resolve(opts['guards-dir']) : undefined;
 
   if (command === 'snapshot') {
     if (!opts.project) throw new Error('snapshot 需要 --project <文件夹工程>');
@@ -61,24 +63,30 @@ async function main() {
     const file = positional[0];
     if (!file) throw new Error('check 需要 <snapshot.json>');
     const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const report = await checkSnapshot(snapshot, { guard: opts.guard });
+    const report = await checkSnapshot(snapshot, {
+      guard: opts.guard,
+      guards: guardsDir ? await loadGuards(guardsDir) : undefined,
+    });
     if (opts.json) console.log(JSON.stringify(report, null, 2));
     else printReport(report);
-    process.exitCode = report.overall === 'PASS' ? 0 : 1;
+    process.exitCode = report.counts.error > 0 ? 2 : report.overall === 'PASS' ? 0 : 1;
     return;
   }
 
   if (command === 'test') {
-    const results = await runCases(opts.case);
+    const results = await runCases(opts.case, {
+      guards: guardsDir ? await loadGuards(guardsDir) : undefined,
+    });
     const failures = results.filter((r) => !r.ok);
+    const hasError = results.some((r) => r.hasError);
     if (opts.json) console.log(JSON.stringify({ ok: failures.length === 0, results }, null, 2));
     else printCaseResults(results);
-    process.exitCode = failures.length === 0 ? 0 : 1;
+    process.exitCode = hasError ? 2 : failures.length === 0 ? 0 : 1;
     return;
   }
 
   if (command === 'list') {
-    const guards = await loadGuards();
+    const guards = await loadGuards(guardsDir);
     for (const g of guards) console.log(`${g.id}  ${g.title}  (${g.learnedFrom})`);
     return;
   }

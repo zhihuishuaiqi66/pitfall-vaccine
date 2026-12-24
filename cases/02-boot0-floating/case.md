@@ -1,27 +1,34 @@
-# 病例 02 · BOOT0 悬空
+# 病例 02 · BOOT0 未完全连通（铜断开）
 
-**症状**
+**症状（本仓库的 bad 快照，真实 DRC 算出来的）**
 
+```text
+drc D004: net "BOOT0" is not fully routed (2 pads in 2 disconnected groups)
+drc score 84/100 (1 error(s), 1 warning(s) D006)
+tracks = 441, vias = 17, pours = 0
 ```
-nets.BOOT0 = ["R2.1"]          (没有 U1.44)
-unconnectedPins 含 U1.44
-```
 
-**复盘**
+注意：**原理图网表 `nets.BOOT0` 仍是 `R2.1, U1.44`，PCB 的 pad-net 也仍是这两个**。
+如果只看「有没有 U1.44、有没有下拉电阻」，会错误地以为下拉正常；
+真正的事实是铜上两个焊盘彼此孤立（D004）。
 
-- STM32F103 的 BOOT0 是启动配置引脚（U1.44）。它悬空时上电电平不确定，可能跑不进用户程序。
-- 这块板原本的接法：`U1.44 → BOOT0 → R2.1`，`R2.2 → GND`，即通过 R2 下拉到地。
-- 修复：恢复 `U1.44` 到 BOOT0 网络，并保留 R2 的 GND 端。
+**这个 bad 是怎么来的（可复算）**
+
+`scripts/build-cases.mjs` 在临时目录复制真实 fixture，删除 `.epcb2` 里全部 4 条 `netName=BOOT0`
+的 `LINE` 记录，再 `captureSnapshot`：去掉 4 条走线（445→441），DRC 产生
+`D004 BOOT0 (2 pads / 2 groups)`。被删 id 在 `bad.snapshot.json` 的
+`fixture.deletedLineIds`。**不是从健康快照删网表节点。**
 
 **疫苗 V002：`BOOT0 不得悬空（须有接地电阻）`**
 
-护栏不仅看有没有叫 `BOOT0` 的网络名，而是检查：
+1. 配置的 MCU BOOT0 引脚（默认 `U1.44`；`snapshot.config.boot0Pin` 或 guard 的 `config.boot0Pin`
+   可覆盖，例如 STM32F103C8T6 LQFP48 板级规则）必须在该网络；
+2. `nets.BOOT0` 与 `nets.GND` 不得有公共节点（有就是**短路**，不是下拉）；
+3. 遍历 BOOT0 上**所有**电阻候选，至少一颗的**不同编号**的另一脚在 GND（R1 上拉不能遮蔽 R2 下拉）；
+4. 若快照带 `pcb.nets`：BOOT0 的 PCB 网表也要含 MCU 脚、电阻脚、另一端在 PCB GND；
+5. 若 DRC 有 `D004 net=BOOT0`（未完全连通）或 `skipped` 含 D004 → FAIL，不把网表拓扑当成物理可靠。
 
-1. `U1.44` 在这个网络中；
-2. 网络里有一个电阻引脚（`R?.?`）；
-3. 这个电阻的另一个引脚在 `GND` 里。
+**修复 / 健康对照**
 
-**数据来源 / 边界**
-
-`bad.snapshot.json` 是从健康参考快照做了最小故障注入（删掉 U1.44 的 BOOT0 连接）的回归题；
-它用于证明护栏能认出「断了一条线」这种改版回归，不声称是 12-23 实际工程出现过的现象。
+`fixed.snapshot.json`：恢复 445 条走线 + 工程副本追加 GND POUR 的健康 capture
+（0 error / 0 warning，score 100）。

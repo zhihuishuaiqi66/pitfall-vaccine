@@ -2,7 +2,7 @@
   "schema": "pitfall-vaccine.snapshot.v1",
   "project": {
     "name": "STM32F103_MinSystem_Rev2",
-    "source": "fixtures/stm32f103-rev2/project"
+    "source": "derived: fixtures/stm32f103-rev2/project + GND POUR record"
   },
   "sources": {
     "projectFiles": [
@@ -12,7 +12,7 @@
       },
       {
         "path": "pcb/PCB1.epcb2",
-        "sha256": "fe0cbfc8d199a11c8c6c2dc1206d3881db2900892892d4d756cf11f9d2ef6f0f"
+        "sha256": "9ab063eb6032c79c516d7029581bfb7ba0be926de7a707bba9cad7f754826f86"
       },
       {
         "path": "sch/Schematic1/P1.esch2",
@@ -159,7 +159,8 @@
       "U1.34"
     ]
   },
-  "unconnectedPins": [
+  "unconnectedPins": [],
+  "noConnectPins": [
     "U1.10",
     "U1.11",
     "U1.12",
@@ -199,6 +200,21 @@
     "tracks": 445,
     "vias": 17,
     "pours": 1,
+    "pourDetails": [
+      {
+        "kind": "POUR",
+        "net": "GND",
+        "layer": 2,
+        "name": "GND_TREATMENT_POUR",
+        "pourType": {
+          "pourType": "SOLID",
+          "fineness": 8
+        },
+        "keepIsland": false,
+        "hasValidPolygon": true,
+        "pointCount": 4
+      }
+    ],
     "nets": {
       "3V3": [
         "C2.1",
@@ -295,33 +311,32 @@
   },
   "drc": {
     "mode": "routed",
-    "score": 98,
+    "skipped": [],
+    "score": 100,
     "errors": 0,
-    "warnings": 1,
-    "findings": [
-      {
-        "code": "D007",
-        "level": "warn",
-        "msg": "31 pad(s) have no net: U1.3 U1.4 U1.10 U1.11 U1.12 U1.13"
-      }
-    ]
+    "warnings": 0,
+    "findings": []
   },
   "stats": {
     "components": 22,
     "nets": 13,
     "pins": 136,
-    "unconnectedPins": 31,
+    "pinCount": 136,
+    "componentPins": 96,
+    "powerFlagPins": 40,
+    "noConnectPins": 31,
+    "unconnectedPins": 0,
     "pads": 96,
     "tracks": 445,
     "vias": 17,
     "pours": 1,
     "drcErrors": 0,
-    "drcWarnings": 1,
-    "drcScore": 98
+    "drcWarnings": 0,
+    "drcScore": 100
   },
   "fixture": {
     "kind": "derived-treatment",
-    "derivedFrom": "case 03 bad (actual capture)",
-    "treatment": "GND pour present: D006 removed, pcb.pours=1, score +4 (D006 weight)"
+    "derivedFrom": "fixtures/stm32f103-rev2/project",
+    "treatment": "temp copy + one GND POUR record appended to .epcb2 (layer 2, R rectangle), re-captured; not an EDA GUI pour run"
   }
 }

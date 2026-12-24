@@ -2,7 +2,7 @@
   "schema": "pitfall-vaccine.snapshot.v1",
   "project": {
     "name": "STM32F103_MinSystem_Rev2",
-    "source": "fixtures/stm32f103-rev2/project"
+    "source": "derived: fixtures/stm32f103-rev2/project - 4 BOOT0 tracks"
   },
   "sources": {
     "projectFiles": [
@@ -12,7 +12,7 @@
       },
       {
         "path": "pcb/PCB1.epcb2",
-        "sha256": "fe0cbfc8d199a11c8c6c2dc1206d3881db2900892892d4d756cf11f9d2ef6f0f"
+        "sha256": "dc392deacefdeeb1165ad0bb1a1536fc9c64bfbc4bd7f2cf7034485d0a2a424a"
       },
       {
         "path": "sch/Schematic1/P1.esch2",
@@ -91,7 +91,8 @@
       "U2.3"
     ],
     "BOOT0": [
-      "R2.1"
+      "R2.1",
+      "U1.44"
     ],
     "BOOT1": [
       "R3.1",
@@ -158,7 +159,8 @@
       "U1.34"
     ]
   },
-  "unconnectedPins": [
+  "unconnectedPins": [],
+  "noConnectPins": [
     "U1.10",
     "U1.11",
     "U1.12",
@@ -188,7 +190,6 @@
     "U1.41",
     "U1.42",
     "U1.43",
-    "U1.44",
     "U1.45",
     "U1.46"
   ],
@@ -196,9 +197,10 @@
     "count": 1,
     "name": "PCB1",
     "pads": 96,
-    "tracks": 445,
+    "tracks": 441,
     "vias": 17,
-    "pours": 1,
+    "pours": 0,
+    "pourDetails": [],
     "nets": {
       "3V3": [
         "C2.1",
@@ -224,7 +226,8 @@
         "U2.3"
       ],
       "BOOT0": [
-        "R2.1"
+        "R2.1",
+        "U1.44"
       ],
       "BOOT1": [
         "R3.1",
@@ -294,14 +297,22 @@
   },
   "drc": {
     "mode": "routed",
-    "score": 98,
-    "errors": 0,
+    "skipped": [],
+    "score": 84,
+    "errors": 1,
     "warnings": 1,
     "findings": [
       {
-        "code": "D007",
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"BOOT0\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "BOOT0",
+        "pads": 2
+      },
+      {
+        "code": "D006",
         "level": "warn",
-        "msg": "31 pad(s) have no net: U1.3 U1.4 U1.10 U1.11 U1.12 U1.13"
+        "msg": "no copper pour on the board (expected a ground plane)"
       }
     ]
   },
@@ -309,18 +320,28 @@
     "components": 22,
     "nets": 13,
     "pins": 136,
-    "unconnectedPins": 32,
+    "pinCount": 136,
+    "componentPins": 96,
+    "powerFlagPins": 40,
+    "noConnectPins": 31,
+    "unconnectedPins": 0,
     "pads": 96,
-    "tracks": 445,
+    "tracks": 441,
     "vias": 17,
-    "pours": 1,
-    "drcErrors": 0,
+    "pours": 0,
+    "drcErrors": 1,
     "drcWarnings": 1,
-    "drcScore": 98
+    "drcScore": 84
   },
   "fixture": {
     "kind": "derived-fault",
-    "derivedFrom": "00-healthy.snapshot.json",
-    "injectedFault": "removed U1.44 (BOOT0) from the BOOT0 net; it is now listed as unconnected"
+    "derivedFrom": "fixtures/stm32f103-rev2/project",
+    "method": "temp copy: delete all BOOT0 LINE records from .epcb2, re-captured",
+    "deletedLineIds": [
+      "d0f0ef44241e6b22",
+      "b59be78ef5e16356",
+      "38057038212e7ca5",
+      "37402c5c7b52e10a"
+    ]
   }
 }

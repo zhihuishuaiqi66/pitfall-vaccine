@@ -4,9 +4,9 @@
   "title": "GND 无铺铜",
   "vaccine": "V003",
   "bad": "bad.snapshot.json",
-  "fixed": "../00-healthy.snapshot.json",
-  "symptom": "最终工程快照：drc D006: no copper pour on the board (expected a ground plane)；pcb.pours = 0。",
-  "rootCause": "铜已经路由完，但 GND 还没有可用的铺铜充盈（前一次 pour 尝试得到 filled:false）。",
-  "fix": "在修复目标里让 GND 铺铜存在（pcb.pours=1，DRC 不再报 D006）。",
-  "fixtureNote": "bad 是真实 Rev2 工程的原样快照。fixed 是快照层的修复目标：D006 移除、pcb.pours=1、score +4。真正在 EDA 里填铜的操作不在本仓库测试断言内。"
+  "fixed": "fixed.snapshot.json",
+  "symptom": "真实 Rev2 工程原样 capture：drc D006 no copper pour on the board；pcb.pours=0、pcb.pourDetails=[]；tracks=445、vias=17；DRC 0 error / 1 warning，score 96。",
+  "rootCause": "铜走线已通（0 error）但没有任何 POUR 记录（pours=0、pourDetails=[]），GND 没有铺铜。",
+  "fix": "在临时工程副本的 .epcb2 追加一条 GND POUR 记录（layer 2、SOLID、矩形 path、4 个有效顶点）后重 capture：pours=1、pourDetails 有 1 条 GND 有效多边形、DRC 0 error/0 warning、score 100。",
+  "fixtureNote": "bad 是真实 fixtures/stm32f103-rev2/project 的原样 capture（fixture.kind=actual-capture）。fixed 是临时副本 + POUR 记录的 derived-treatment，不是 EDA GUI 填铜；细节见 fixed.snapshot.json 的 fixture.treatment。"
 }

@@ -159,7 +159,8 @@
       "U1.34"
     ]
   },
-  "unconnectedPins": [
+  "unconnectedPins": [],
+  "noConnectPins": [
     "U1.10",
     "U1.11",
     "U1.12",
@@ -199,6 +200,7 @@
     "tracks": 445,
     "vias": 17,
     "pours": 0,
+    "pourDetails": [],
     "nets": {
       "3V3": [
         "C2.1",
@@ -295,19 +297,15 @@
   },
   "drc": {
     "mode": "routed",
-    "score": 94,
+    "skipped": [],
+    "score": 96,
     "errors": 0,
-    "warnings": 2,
+    "warnings": 1,
     "findings": [
       {
         "code": "D006",
         "level": "warn",
         "msg": "no copper pour on the board (expected a ground plane)"
-      },
-      {
-        "code": "D007",
-        "level": "warn",
-        "msg": "31 pad(s) have no net: U1.3 U1.4 U1.10 U1.11 U1.12 U1.13"
       }
     ]
   },
@@ -315,13 +313,20 @@
     "components": 22,
     "nets": 13,
     "pins": 136,
-    "unconnectedPins": 31,
+    "pinCount": 136,
+    "componentPins": 96,
+    "powerFlagPins": 40,
+    "noConnectPins": 31,
+    "unconnectedPins": 0,
     "pads": 96,
     "tracks": 445,
     "vias": 17,
     "pours": 0,
     "drcErrors": 0,
-    "drcWarnings": 2,
-    "drcScore": 94
+    "drcWarnings": 1,
+    "drcScore": 96
+  },
+  "fixture": {
+    "kind": "actual-capture"
   }
 }
