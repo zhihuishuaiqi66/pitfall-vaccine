@@ -181,3 +181,23 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
   {"ok":true,"value":{"endpoint":"JLCEDAPro505af9f5","connected":false,"bridgeVersion":null,"versionMatch":null,"resultChannel":null},"logs":[],"durationMs":88}
   ```
 - 未验证 / 未做：公开 GitHub 推送与线上 CI、演示视频录制与上传、`lceda-pro invoke` 实时采集、EDA GUI 真铺铜、实物上电/SPICE/EMC 验证、多板（多 PCB）工程 DRC 实测。
+
+## 五、官方直播回放（2026-12-24）补充核对
+
+- 来源：[嘉立创EDA 官方 B 站回放 BV1u6S4zeE26](https://www.bilibili.com/video/BV1u6S4zeE26/)，
+  18:14，2026-12-24 发布。用 `video-study-notes` 学习模式读 13 段 / 71 帧分镜图，**未做音频转写**；
+  具体原文/数字与“未读清”项见 [official-live-2026-12-24.md](official-live-2026-12-24.md)。
+- **已对齐**：比赛名称、AI Agent 赛道（独立 Agent / Agent Skill / Workflow / 鼓励多模型验证）、
+  以 `.eprj3`/CLI 为起点、真实工程与派生证据区分、实际场景与差异化在 README 有交代；
+  3 家模型的记录在本仓库 `evidence/model-runs/` 与 `evidence/agent-synthesis/`，未把官方演示的
+  “42 器件 / 369 段走线 / 19 生产文件 / 62.5 MB”写成本仓库的数据。
+- **直播明确写“以下选题不予立项”**：只加按钮/换界面、简单复刻、缺实际场景、
+  未实质接入嘉立创EDA工程或用预设结果代替实际运行、改名换壳、高度同质化。
+  本项目对应的自查是：`.eprj3` 真实 capture + vendored DRC 重算；01/02/04–06 是临时副本派生故障后
+  **重新 capture / DRC**，03 才是 actual-capture；没有把预设 PASS/FAIL 当运行结果。
+- **两个截止日必须在提交材料里写清**：主赛报名立项/作品提交 **2027-02-12**；分享活动页的
+  “作品发布截止” **2027-01-15**（更早，只影响分享/点赞奖励）。发布视频/图文须 ≥60 秒、
+  含实际操作过程与最终效果、非纯宣传素材拼接、加 `#嘉立创EDA AI生态热身赛`、公开可访问；
+  [video-script.md](video-script.md) 已按此补充录制清单。
+- **仍未完成（不变）**：公开 GitHub、录演示视频、提交作品/视频链接。若领取分享/点赞奖励，需在
+  2027-01-15 前在抖音/B站/小红书/微信发布并按活动页提交链接；最终规则以官方页面为准。

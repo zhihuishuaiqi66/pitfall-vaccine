@@ -9,6 +9,18 @@
 1. **几何 DRC 能抓到的坑**：3V3 断线、BOOT0 铜断开、GND 无铺铜（V001–V003）；
 2. **几何 DRC 满分的参数坑**：22pF 晶振电容写成 22uF、BOOT0 下拉弱到 10MΩ（拓扑护栏 V002 仍判 PASS）、3V3 储能电容换成 1nF——这类故障 **DRC 0 error / 0 warning / 100 分**，只能靠读 BOM 参数与支路关系的护栏（V004–V006，声明式 JSON 规则）抓出来。
 
+### 官方直播回放核对（2026-12-24）
+
+嘉立创EDA 官方 B 站 2026-12-24 的 18:14 直播回放
+[BV1u6S4zeE26](https://www.bilibili.com/video/BV1u6S4zeE26/) 讲了赛制、赛道、选题红线与奖励。
+我们用 `video-study-notes` 只读画面（13 段 / 71 帧，不做音频转写）提取了对本项目最有用的部分；
+详细窗口对照与原文见 [docs/official-live-2026-12-24.md](docs/official-live-2026-12-24.md)：
+
+- **赛道**：工具生态赛道 = EDA 插件 / CLI·SDK·MCP / CI 脚本·转换器（**不强制接入大模型**，重精确度、性能边界与行业复用）；AI Agent 赛道 = 独立 Agent / Agent Skill / Workflow，并**鼓励多模型验证**。我们的 Agent Skill + 确定性判卷 + 3 家模型验证对上了 AI Agent 赛道。
+- **不予立项红线**（画面原文节选）：只加按钮/换界面、简单复刻已有工具、缺实际场景、**未实质接入嘉立创 EDA 工程或用预设结果代替实际运行**、改名换壳、高度同质化。我们以真实 `.eprj3` capture + DRC 重算应对，派生快照都标 `derived-*`，没有把预设结果当 actual-capture。
+- **时间别混**：主赛报名立项/作品提交到 **2027-02-12**；分享领券/发布作品的“作品发布截止”是 **2027-01-15**（更早）。若要领分享/点赞奖励，需在此前在抖音/B站/小红书/微信发布、公开并提交链接；主赛截止不能当作奖励截止。
+- **发布要求**：视频 ≥60 秒；必须包含实际操作过程和最终效果，不接受纯宣传素材拼接；加 `#嘉立创EDA AI生态热身赛`；公开可访问；每人最多一份作品奖励、多平台取最高一条。对照已写好的 [docs/video-script.md](docs/video-script.md)；**视频仍未录制**。
+
 ---
 
 ## 30 秒跑起来（零 npm 第三方依赖，Node.js ≥ 20）
@@ -210,7 +222,7 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 | G9 | 公开 GitHub 仓库 + 连续真实 commit | 本地已有连续主题 commit（未 rebase 改写历史、未一次性打包传成品）；**公开 GitHub 仓库尚未创建/推送** | 🟡 **提交前必须补** |
 | G10 | 演示视频 | 已写好满足官方 7 项要素的分镜脚本 [`docs/video-script.md`](docs/video-script.md)；**视频尚未录制** | 🟡 **提交前必须补** |
 
-官方赛事规则链接：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明文章](https://oshwhub.com/article/article_lmhssouw)（截止日期 2027-02-12；参赛作品需带话题 `#嘉立创EDA AI生态热身赛`）。请提交前自行核对立项审核通过时间与报名要求。
+官方赛事规则链接：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明文章](https://oshwhub.com/article/article_lmhssouw)（截止日期 2027-02-12；参赛作品需带话题 `#嘉立创EDA AI生态热身赛`）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。请提交前自行核对立项审核通过时间与报名要求。
 
 ---
 
@@ -225,7 +237,7 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 7. **Flow B 实验规模**：每档 4 个任务、样本少；Level-2 提供健康参考 BOM 且单变量注入；多轮修正依赖离线测试反馈，不等于开箱即全自动运维 Agent。
 8. **跨板证据可移植性**：仓库已提交 4 块板的聚合报告与哈希供离线阅读；在其他电脑重跑 `node scripts/cross-board-eval.mjs` 时，若本机没有那 3 块私有板，只会测仓库自带基准板（原始 4 板证据已提交存档）。
 9. **AI Agent 赛道定位说明**：本项目的 Agent 属性体现在「宿主 Agent 读快照/故障复盘 → 提议 JSON DSL 或 `.mjs` 规则（`SKILL.md` 流程 B）→ 确定性双测与扰动/探针准入 → 入库接种」工作流，以及 Flow B 可复现的模型规则生成与自纠实验；而不是聊天框里裸模型直接给板子打 PASS/FAIL。这一点在提交材料中已如实降调说明。
-10. **待办赛事材料**：公开 GitHub 仓库（含推送后确认 GitHub Actions CI 跑通）、录制并上传演示视频、把仓库地址和视频链接回填本 README 与报名表。
+10. **待办赛事材料**：公开 GitHub 仓库（含推送后确认 GitHub Actions CI 跑通）、录制并上传演示视频、把仓库地址和视频链接回填本 README 与报名表。若要领官方的分享/点赞奖励，发布作品截止 **2027-01-15**（早于主赛 2027-02-12）；需在该日前公开并提交发布链接，具体以官方活动页为准。
 
 ## 作品差异化（相对常见公开检查类项目）
 
@@ -254,6 +266,7 @@ scripts/agent-synth.mjs          Flow B Level-1/Level-2 规则合成实验与离
 scripts/cross-board-eval.mjs     跨工程只读误报、适用域分层与故障迁移探针
 scripts/build-reports.mjs        批量生成 docs/reports/case-01..06.html
 docs/acceptance.md               目标验收详细命令输出与干净克隆记录
+docs/official-live-2026-12-24.md 官方直播回放要点、原文与对本项目的逐项对照
 docs/video-script.md             演示视频分镜脚本（按 7 项官方要素设计）
 docs/cross-board-report.md       4 块真实板跨工程评估报告
 docs/reports/                    6 份离线 HTML 报告

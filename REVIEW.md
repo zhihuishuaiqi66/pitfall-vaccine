@@ -53,4 +53,4 @@ node bin/vaccine.mjs verify-evidence --include-archive   # 零网络重判模型
 
 ## 赛事规则对照自查
 
-参考：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明](https://oshwhub.com/article/article_lmhssouw)（截止 2027-02-12）。代码与证据层面已满足：AI Agent 接入大模型（含可复现运行记录）、实质接入 `.eprj3`、≥3 可运行案例（现有 6 个）、同版本同案例 ≥1 家模型实测（现有 3 家记录）、中文 README 与目标验收表。**尚未完成**：公开 GitHub、演示视频、话题标签填写与最终报名提交。
+参考：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明](https://oshwhub.com/article/article_lmhssouw)（截止 2027-02-12）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。直播里另有两条提交时要注意：官方明确“**未实质接入嘉立创EDA工程，或用预设结果代替实际运行**”等六类选题不予立项（我们按真实 capture/派生口径自查）；分享活动的**作品发布截止是 2027-01-15**，早于主赛 2027-02-12。代码与证据层面已满足：AI Agent 接入大模型（含可复现运行记录）、实质接入 `.eprj3`、≥3 可运行案例（现有 6 个）、同版本同案例 ≥1 家模型实测（现有 3 家记录）、中文 README 与目标验收表。**尚未完成**：公开 GitHub、演示视频、话题标签填写与最终报名提交。
