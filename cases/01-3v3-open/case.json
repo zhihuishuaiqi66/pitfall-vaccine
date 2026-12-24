@@ -1,0 +1,12 @@
+{
+  "id": "01",
+  "slug": "3v3-open",
+  "title": "3V3 未完全连通",
+  "vaccine": "V001",
+  "bad": "bad.snapshot.json",
+  "fixed": "../00-healthy.snapshot.json",
+  "symptom": "布线后构建输出 D004：net \"3V3\" is not fully routed (16 pads in 11 disconnected groups)。此时原理图 DRC 0 错，原理图↔PCB 网表 65 引脚一致。",
+  "rootCause": "原理图并没有少连引脚；问题在铜：3V3 的 16 个焊盘被走线分成 11 组孤岛。",
+  "fix": "给 3V3 补线重布：走线 339→445，过孔 9→17，rats 1→0，D004 消失、DRC 0 error。",
+  "fixtureNote": "bad 是在健康快照上按 2026-12-23 19:14 的构建输出注入同一条 D004；其余字段保持健康态。fixed 是健康参考快照。"
+}

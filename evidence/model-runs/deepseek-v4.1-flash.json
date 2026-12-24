@@ -1,0 +1,229 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "endpoint": "http://127.0.0.1:8790/v1/chat/completions",
+  "promptFile": "prompts/review-v1.md",
+  "promptSha256": "e70f91b34b14bff5712ddf5aded396287bb9a294fcb40279ffd5309211b4cce0",
+  "temperature": 0,
+  "maxTokens": 2500,
+  "startedAt": "2026-12-24T05:14:06.447Z",
+  "cases": [
+    {
+      "caseId": "01",
+      "name": "3V3-open",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V001"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V001"
+        ],
+        "reason": "DRC 报 D004：3V3 网络未完全连通（16 焊盘分 11 组）；BOOT0 经 R2 下拉到 GND 正常，铺铜数为 1，V002/V003 未命中"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 1655,
+        "httpStatus": 200,
+        "responseModel": "deepseek-v4.1-flash",
+        "responseId": "8636d24dee5f3bb84097ce5a91d70210",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1224,
+          "completion_tokens": 159,
+          "total_tokens": 1383,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 86,
+            "rejected_prediction_tokens": 0
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.000279,
+            "allowance": 0.0001674,
+            "tokens": {
+              "input": 1224,
+              "output": 159,
+              "reasoning": 86,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V001\"],\"reason\":\"DRC 报 D004：3V3 网络未完全连通（16 焊盘分 11 组）；BOOT0 经 R2 下拉到 GND 正常，铺铜数为 1，V002/V003 未命中\"}",
+        "reasoningChars": 214
+      }
+    },
+    {
+      "caseId": "02",
+      "name": "BOOT0-floating",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V002"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V002"
+        ],
+        "reason": "BOOT0 网络只有 R2.1，不含 U1.44，MCU BOOT0(U1.44) 悬空；无 D004/3V3 与 D006，铺铜为 1，V001/V003 未命中"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 3288,
+        "httpStatus": 200,
+        "responseModel": "deepseek-v4.1-flash",
+        "responseId": "req-pu9msj-1798089249477028431",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1182,
+          "completion_tokens": 160,
+          "total_tokens": 1342,
+          "cached_tokens": 0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 86
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.0002733,
+            "allowance": 0.00016398,
+            "tokens": {
+              "input": 1182,
+              "output": 160,
+              "reasoning": 86,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V002\"],\"reason\":\"BOOT0 网络只有 R2.1，不含 U1.44，MCU BOOT0(U1.44) 悬空；无 D004/3V3 与 D006，铺铜为 1，V001/V003 未命中\"}",
+        "reasoningChars": 232
+      }
+    },
+    {
+      "caseId": "03",
+      "name": "no-pour",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V003"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V003"
+        ],
+        "reason": "D006 报无铺铜且 pours=0，命中 V003；3V3 无 D004，BOOT0 经 R2 到地，V001/V002 未命中"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2823,
+        "httpStatus": 200,
+        "responseModel": "deepseek-v4.1-flash",
+        "responseId": "56f366cc-488a-457b-9ee2-6a59873d43ba",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1207,
+          "completion_tokens": 158,
+          "total_tokens": 1365,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 98
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.00027585,
+            "allowance": 0.00016551,
+            "tokens": {
+              "input": 1207,
+              "output": 158,
+              "reasoning": 98,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V003\"],\"reason\":\"D006 报无铺铜且 pours=0，命中 V003；3V3 无 D004，BOOT0 经 R2 到地，V001/V002 未命中\"}",
+        "reasoningChars": 245
+      }
+    },
+    {
+      "caseId": "00",
+      "name": "healthy-control",
+      "expected": {
+        "overall": "PASS",
+        "hits": []
+      },
+      "parsed": {
+        "overall": "PASS",
+        "hits": [],
+        "reason": "无D004/3V3告警；BOOT0含U1.44且经R2接GND；无D006且铺铜为1，三支疫苗均未命中"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2222,
+        "httpStatus": 200,
+        "responseModel": "deepseek-v4.1-flash",
+        "responseId": "0a60a9e7-0d53-481f-864a-70b1e6b270fe",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1182,
+          "completion_tokens": 130,
+          "total_tokens": 1312,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 73
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.0002553,
+            "allowance": 0.00015318,
+            "tokens": {
+              "input": 1182,
+              "output": 130,
+              "reasoning": 73,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"PASS\",\"hits\":[],\"reason\":\"无D004/3V3告警；BOOT0含U1.44且经R2接GND；无D006且铺铜为1，三支疫苗均未命中\"}",
+        "reasoningChars": 190
+      }
+    }
+  ],
+  "passed": 4,
+  "total": 4,
+  "allPassed": true
+}

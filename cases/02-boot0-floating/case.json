@@ -1,0 +1,12 @@
+{
+  "id": "02",
+  "slug": "boot0-floating",
+  "title": "BOOT0 悬空",
+  "vaccine": "V002",
+  "bad": "bad.snapshot.json",
+  "fixed": "../00-healthy.snapshot.json",
+  "symptom": "快照里 U1.44 (BOOT0) 不在 BOOT0 网络，且出现在 unconnectedPins；BOOT0 只剩 R2.1。",
+  "rootCause": "BOOT0 引脚没有接到网络；上电时启动电平不确定，MCU 可能进不了用户程序。",
+  "fix": "恢复 U1.44 → BOOT0，保持 R2.1 在 BOOT0，R2.2 在 GND，即下拉到地。",
+  "fixtureNote": "故障注入（回归题）：从健康快照的 nets.BOOT0 与 pcb.nets.BOOT0 移除 U1.44，并加入 unconnectedPins。这不是 12-23 实际输出的原样。"
+}

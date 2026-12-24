@@ -1,0 +1,238 @@
+{
+  "model": "kimi-k3",
+  "endpoint": "http://127.0.0.1:8790/v1/chat/completions",
+  "promptFile": "prompts/review-v1.md",
+  "promptSha256": "e70f91b34b14bff5712ddf5aded396287bb9a294fcb40279ffd5309211b4cce0",
+  "temperature": 0,
+  "maxTokens": 2500,
+  "startedAt": "2026-12-24T05:14:16.442Z",
+  "cases": [
+    {
+      "caseId": "01",
+      "name": "3V3-open",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V001"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V001"
+        ],
+        "reason": "D004报错：3V3网络未完全连通（16焊盘分属11个孤立组），命中V001；BOOT0经R2接地正常，铺铜存在。"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2636,
+        "httpStatus": 200,
+        "responseModel": "kimi-k3",
+        "responseId": "82b15b66-59bc-477c-a59d-2e3b45bf9baa-01a2a678-b35c-73cd-a45f-666423c84d8e",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1205,
+          "completion_tokens": 403,
+          "total_tokens": 1608,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 339,
+            "rejected_prediction_tokens": 0
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.00966,
+            "allowance": 0.03864,
+            "tokens": {
+              "input": 1205,
+              "output": 403,
+              "reasoning": 339,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V001\"],\"reason\":\"D004报错：3V3网络未完全连通（16焊盘分属11个孤立组），命中V001；BOOT0经R2接地正常，铺铜存在。\"}",
+        "reasoningChars": 945
+      }
+    },
+    {
+      "caseId": "02",
+      "name": "BOOT0-floating",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V002"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V002"
+        ],
+        "reason": "BOOT0 网络仅含 R2.1，未连接 U1.44，BOOT0 悬空，命中 V002；无 D004/D006 且 pours=1，V001/V003 不命中。"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2769,
+        "httpStatus": 200,
+        "responseModel": "kimi-k3",
+        "responseId": "5082afad-af39-4ebd-8aa5-76b8b31fa967-01a2a678-bdbd-78be-95de-bc53ac83cff4",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1166,
+          "completion_tokens": 390,
+          "total_tokens": 1556,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 318,
+            "rejected_prediction_tokens": 0
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.009348,
+            "allowance": 0.037392,
+            "tokens": {
+              "input": 1166,
+              "output": 390,
+              "reasoning": 318,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V002\"],\"reason\":\"BOOT0 网络仅含 R2.1，未连接 U1.44，BOOT0 悬空，命中 V002；无 D004/D006 且 pours=1，V001/V003 不命中。\"}",
+        "reasoningChars": 898
+      }
+    },
+    {
+      "caseId": "03",
+      "name": "no-pour",
+      "expected": {
+        "overall": "FAIL",
+        "hits": [
+          "V003"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V003"
+        ],
+        "reason": "drc.findings 含 D006 且 pcb.pours=0，GND 无铺铜，命中 V003；3V3 无 D004，BOOT0 经 R2.1/R2.2 接地，V001/V002 不命中。"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2508,
+        "httpStatus": 200,
+        "responseModel": "kimi-k3",
+        "responseId": "f1caaf85-0755-4b99-be92-1aa6c6cc209f-01a2a678-c8c4-733b-acd0-3b79597642c7",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1190,
+          "completion_tokens": 327,
+          "total_tokens": 1517,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 244,
+            "rejected_prediction_tokens": 0
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.008475,
+            "allowance": 0.0339,
+            "tokens": {
+              "input": 1190,
+              "output": 327,
+              "reasoning": 244,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V003\"],\"reason\":\"drc.findings 含 D006 且 pcb.pours=0，GND 无铺铜，命中 V003；3V3 无 D004，BOOT0 经 R2.1/R2.2 接地，V001/V002 不命中。\"}",
+        "reasoningChars": 702
+      }
+    },
+    {
+      "caseId": "00",
+      "name": "healthy-control",
+      "expected": {
+        "overall": "PASS",
+        "hits": []
+      },
+      "parsed": {
+        "overall": "PASS",
+        "hits": [],
+        "reason": "无D004/D006，铺铜pours=1；BOOT0含U1.44与R2.1，R2.2在GND网络，三支疫苗均未命中"
+      },
+      "parseError": null,
+      "ok": true,
+      "response": {
+        "elapsedMs": 2213,
+        "httpStatus": 200,
+        "responseModel": "kimi-k3",
+        "responseId": "81351fc5-bbca-478a-a713-ab4ff94a93e2-01a2a678-d26e-7422-8e08-ba68398e3ed1",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 1166,
+          "completion_tokens": 255,
+          "total_tokens": 1421,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 194,
+            "rejected_prediction_tokens": 0
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.007323,
+            "allowance": 0.029292,
+            "tokens": {
+              "input": 1166,
+              "output": 255,
+              "reasoning": 194,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "content": "{\"overall\":\"PASS\",\"hits\":[],\"reason\":\"无D004/D006，铺铜pours=1；BOOT0含U1.44与R2.1，R2.2在GND网络，三支疫苗均未命中\"}",
+        "reasoningChars": 587
+      }
+    }
+  ],
+  "passed": 4,
+  "total": 4,
+  "allPassed": true
+}

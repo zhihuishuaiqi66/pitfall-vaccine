@@ -1,0 +1,326 @@
+{
+  "schema": "pitfall-vaccine.snapshot.v1",
+  "project": {
+    "name": "STM32F103_MinSystem_Rev2",
+    "source": "fixtures/stm32f103-rev2/project"
+  },
+  "sources": {
+    "projectFiles": [
+      {
+        "path": "STM32F103_MinSystem_Rev2.eprj3",
+        "sha256": "d98b3d59435244d20699f3c89e38695435bc87c681a86da8ef7bf7fbcf536c12"
+      },
+      {
+        "path": "pcb/PCB1.epcb2",
+        "sha256": "fe0cbfc8d199a11c8c6c2dc1206d3881db2900892892d4d756cf11f9d2ef6f0f"
+      },
+      {
+        "path": "sch/Schematic1/P1.esch2",
+        "sha256": "d2844b726ea33834a491c8191b80a927836265fb214b212a280ccf39ba754f79"
+      },
+      {
+        "path": "sch/Schematic1/Schematic1.ecfg",
+        "sha256": "d67a809dfc878bf4b517b37bf5bcc5cf236ec7c94ef0367d911c30279794f894"
+      },
+      {
+        "path": "sch/Schematic1/Schematic1.evar",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "design": {
+      "path": "fixtures/stm32f103-rev2/design.json",
+      "sha256": "d4ae626a71c377e4715b476205ba23b0f8f83d49597ad78b588c790f469bb1d9"
+    },
+    "rulesUsed": {
+      "clearance": 6,
+      "minTrack": 8,
+      "edge": 10,
+      "minDrill": 12,
+      "minRing": 4,
+      "minAngle": 45
+    },
+    "pourNet": "GND",
+    "generatedBy": "pitfall-vaccine snapshot (offline eprj3 parser + DRC)"
+  },
+  "components": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "D1",
+    "D2",
+    "J1",
+    "J2",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "SW1",
+    "U1",
+    "U2",
+    "X1"
+  ],
+  "nets": {
+    "3V3": [
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "C6.1",
+      "J1.1",
+      "R1.1",
+      "R4.1",
+      "R5.1",
+      "U1.1",
+      "U1.24",
+      "U1.36",
+      "U1.48",
+      "U1.9",
+      "U2.2",
+      "U2.4"
+    ],
+    "5V": [
+      "C1.1",
+      "J2.1",
+      "U2.3"
+    ],
+    "BOOT0": [
+      "R2.1"
+    ],
+    "BOOT1": [
+      "R3.1",
+      "U1.20"
+    ],
+    "GND": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "C9.2",
+      "D1.2",
+      "J1.4",
+      "J2.2",
+      "R2.2",
+      "R3.2",
+      "SW1.3",
+      "SW1.4",
+      "U1.23",
+      "U1.35",
+      "U1.47",
+      "U1.8",
+      "U2.1"
+    ],
+    "LED_PWR_A": [
+      "D1.1",
+      "R4.2"
+    ],
+    "LED_STAT_A": [
+      "D2.1",
+      "R5.2"
+    ],
+    "NRST": [
+      "C7.1",
+      "R1.2",
+      "SW1.1",
+      "SW1.2",
+      "U1.7"
+    ],
+    "OSC_IN": [
+      "C8.1",
+      "U1.5",
+      "X1.1"
+    ],
+    "OSC_OUT": [
+      "C9.1",
+      "U1.6",
+      "X1.2"
+    ],
+    "PC13_LED": [
+      "D2.2",
+      "U1.2"
+    ],
+    "SWCLK": [
+      "J1.3",
+      "U1.37"
+    ],
+    "SWDIO": [
+      "J1.2",
+      "U1.34"
+    ]
+  },
+  "unconnectedPins": [
+    "U1.10",
+    "U1.11",
+    "U1.12",
+    "U1.13",
+    "U1.14",
+    "U1.15",
+    "U1.16",
+    "U1.17",
+    "U1.18",
+    "U1.19",
+    "U1.21",
+    "U1.22",
+    "U1.25",
+    "U1.26",
+    "U1.27",
+    "U1.28",
+    "U1.29",
+    "U1.3",
+    "U1.30",
+    "U1.31",
+    "U1.32",
+    "U1.33",
+    "U1.38",
+    "U1.39",
+    "U1.4",
+    "U1.40",
+    "U1.41",
+    "U1.42",
+    "U1.43",
+    "U1.44",
+    "U1.45",
+    "U1.46"
+  ],
+  "pcb": {
+    "count": 1,
+    "name": "PCB1",
+    "pads": 96,
+    "tracks": 445,
+    "vias": 17,
+    "pours": 1,
+    "nets": {
+      "3V3": [
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "J1.1",
+        "R1.1",
+        "R4.1",
+        "R5.1",
+        "U1.1",
+        "U1.24",
+        "U1.36",
+        "U1.48",
+        "U1.9",
+        "U2.2",
+        "U2.4"
+      ],
+      "5V": [
+        "C1.1",
+        "J2.1",
+        "U2.3"
+      ],
+      "BOOT0": [
+        "R2.1"
+      ],
+      "BOOT1": [
+        "R3.1",
+        "U1.20"
+      ],
+      "GND": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "D1.2",
+        "J1.4",
+        "J2.2",
+        "R2.2",
+        "R3.2",
+        "SW1.3",
+        "SW1.4",
+        "U1.23",
+        "U1.35",
+        "U1.47",
+        "U1.8",
+        "U2.1"
+      ],
+      "LED_PWR_A": [
+        "D1.1",
+        "R4.2"
+      ],
+      "LED_STAT_A": [
+        "D2.1",
+        "R5.2"
+      ],
+      "NRST": [
+        "C7.1",
+        "R1.2",
+        "SW1.1",
+        "SW1.2",
+        "U1.7"
+      ],
+      "OSC_IN": [
+        "C8.1",
+        "U1.5",
+        "X1.1"
+      ],
+      "OSC_OUT": [
+        "C9.1",
+        "U1.6",
+        "X1.2"
+      ],
+      "PC13_LED": [
+        "D2.2",
+        "U1.2"
+      ],
+      "SWCLK": [
+        "J1.3",
+        "U1.37"
+      ],
+      "SWDIO": [
+        "J1.2",
+        "U1.34"
+      ]
+    }
+  },
+  "drc": {
+    "mode": "routed",
+    "score": 98,
+    "errors": 0,
+    "warnings": 1,
+    "findings": [
+      {
+        "code": "D007",
+        "level": "warn",
+        "msg": "31 pad(s) have no net: U1.3 U1.4 U1.10 U1.11 U1.12 U1.13"
+      }
+    ]
+  },
+  "stats": {
+    "components": 22,
+    "nets": 13,
+    "pins": 136,
+    "unconnectedPins": 32,
+    "pads": 96,
+    "tracks": 445,
+    "vias": 17,
+    "pours": 1,
+    "drcErrors": 0,
+    "drcWarnings": 1,
+    "drcScore": 98
+  },
+  "fixture": {
+    "kind": "derived-fault",
+    "derivedFrom": "00-healthy.snapshot.json",
+    "injectedFault": "removed U1.44 (BOOT0) from the BOOT0 net; it is now listed as unconnected"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "commonjs",
+  "private": true,
+  "description": "Vendored MIT parser subset from easyeda-eprj3-skill 2.2.13; see README.md and LICENSE"
+}

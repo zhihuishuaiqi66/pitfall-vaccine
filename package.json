@@ -1,0 +1,19 @@
+{
+  "name": "pitfall-vaccine",
+  "version": "0.1.0",
+  "description": "踩坑疫苗 — 把 AI 画板的翻车教训变成可执行护栏（嘉立创EDA AI生态热身赛参赛作品）",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "vaccine": "bin/vaccine.mjs"
+  },
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "snapshot": "node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json --out cases/03-no-pour/bad.snapshot.json",
+    "check": "node bin/vaccine.mjs check cases/00-healthy.snapshot.json",
+    "vaccinate": "node bin/vaccine.mjs test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
