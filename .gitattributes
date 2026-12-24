@@ -1,0 +1,3 @@
+# 本仓库的快照会逐字节计算源文件 SHA-256；禁止 Git 改写任何文件的换行符。
+# This wins over core.autocrlf=true, so a clean Windows clone is byte-identical.
+* -text
