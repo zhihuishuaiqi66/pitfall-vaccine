@@ -1,7 +1,7 @@
 {
   "schema": "pitfall-vaccine.cross-board.v1",
-  "gitCommit": "5fc25df236df50e194847852578e4d43a1dfe9a3",
-  "gitDirty": true,
+  "gitCommit": "fcbcea9b3b81a056bc51e7cc16cf06fecd185c15",
+  "gitDirty": false,
   "guards": [
     "V001",
     "V002",

@@ -1,6 +1,6 @@
 # 跨工程误报与故障迁移评估报告（自动生成）
 
-> 生成脚本：`node scripts/cross-board-eval.mjs`（只读运行，不修改被测工程；原始来源绝对路径不入库）。绑定 gitCommit：`5fc25df236df50e194847852578e4d43a1dfe9a3`。
+> 生成脚本：`node scripts/cross-board-eval.mjs`（只读运行，不修改被测工程；原始来源绝对路径不入库）。绑定 gitCommit：`fcbcea9b3b81a056bc51e7cc16cf06fecd185c15`。
 
 ## 1. 怎么读这份报告（诚实口径）
 

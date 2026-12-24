@@ -1,264 +1,272 @@
-# 踩坑疫苗 · 把 AI 画板的翻车教训变成可执行护栏
+# 踩坑疫苗（pitfall-vaccine）· 把 AI 画板的翻车教训变成可执行护栏
 
 > **#嘉立创EDA AI生态热身赛** ｜ AI Agent 赛道
+> 当前状态：**本地完整可跑、证据可离线复核；尚未上传公开 GitHub、尚未录演示视频（见文末提交前清单）。**
 
-一句话：**把一次真实翻车的现象、日志和工程快照，复盘成一条能运行的护栏；每条护栏必须经过「坏板 FAIL、修好板 PASS」双测，才能入库。**
+一句话：**把一次真实翻车的现象、日志和 `.eprj3` 工程事实，复盘成一条能跑的护栏；每条护栏必须通过「坏板精确命中、修好板全过」双测，才准入库。**
 
-AI 负责复盘（把现象归因成规则），确定性脚本负责判卷。它不是又一个 DRC 报告，也不是一份静态的规则清单：
-每一次翻车都会留下一个**可回归、带证据、跨模型可复验**的「疫苗」。
+核心分工：**AI 负责复盘、提议规则和按规则复核；确定性脚本负责判卷。** 它针对两类坑：
+1. **几何 DRC 能抓到的坑**：3V3 断线、BOOT0 铜断开、GND 无铺铜（V001–V003）；
+2. **几何 DRC 满分的参数坑**：22pF 晶振电容写成 22uF、BOOT0 下拉弱到 10MΩ（拓扑护栏 V002 仍判 PASS）、3V3 储能电容换成 1nF——这类故障 **DRC 0 error / 0 warning / 100 分**，只能靠读 BOM 参数与支路关系的护栏（V004–V006，声明式 JSON 规则）抓出来。
 
 ---
 
-## 现在就能跑（零依赖，Node.js ≥ 20）
+## 30 秒跑起来（零 npm 第三方依赖，Node.js ≥ 20）
 
 ```bash
-git clone <上传 GitHub 后填入仓库地址>     # 尚未上传；本地就是 D:\pitfall-vaccine
+git clone <上传 GitHub 后填入公开仓库地址>   # 待补：当前仓库尚未上传远端
 cd pitfall-vaccine
-node --version                            # v20 或更高（本机 v24.19.0）
-npm test                                  # 21/21 单元测试 + 7/7 模型评测 mock 测试
-node bin/vaccine.mjs test                 # 3/3 个病例通过「坏 FAIL → 修复 PASS」协议
+npm test                                    # 40/40 + 10/10 + 12/12 = 62 项离线单测/mock（不调模型）
+node bin/vaccine.mjs test                   # 6/6 个病例通过「坏 FAIL → 修复 PASS」协议
+node bin/vaccine.mjs verify-evidence --include-archive   # 不联网离线重判已存档模型证据与快照期望
 ```
 
-实际输出（节选）：
+实测输出（退出码均为 `0`）：
 
 ```text
-21/21 tests passed
-7/7 model-eval mock tests passed
+40/40 tests passed
+10/10 model-eval mock tests passed
+12/12 agent-synth tests passed
 
-PASS  病例 01 · 3V3 未完全连通
-      坏快照 [FAIL] FAIL V001, V003 · ERROR (无)
-      好快照 [PASS] FAIL (无) · ERROR (无)
-PASS  病例 02 · BOOT0 未完全连通（铜断开）
-      坏快照 [FAIL] FAIL V002, V003 · ERROR (无)
-      好快照 [PASS] FAIL (无) · ERROR (无)
-PASS  病例 03 · GND 无铺铜
-      坏快照 [FAIL] FAIL V003 · ERROR (无)
-      好快照 [PASS] FAIL (无) · ERROR (无)
-
-3/3 个病例通过「坏 FAIL → 修复 PASS」协议
+6/6 个病例通过「坏 FAIL → 修复 PASS」协议
+病例快照与期望核验：PASS（6 个病例 / 12 份快照）
+模型实测证据离线核验：PASS（活跃模型记录 3 份，用例判定 21 条，归档文件内部一致性 6 份）
+Flow B 合成实验离线重判：PASS（2 个证据文件）
 ```
 
-`npm test` 同时包含一个纯本地 HTTP mock 对 `scripts/model-eval.mjs` 的测试（不开网络、不调用任何付费模型）。
+常用命令（全部只读用户工程）：
 
-本仓库有 [`.gitattributes`](.gitattributes)：`* -text`，Git 不改写任何文件的换行符。因此 Windows
-默认 `core.autocrlf=true` 的干净 clone 与 `core.autocrlf=false` 的干净 clone 都会得到逐字节相同的
-工程原文和快照（快照对源文件做 SHA-256）。两种干净 clone 的实测记录见
-[`docs/acceptance.md`](docs/acceptance.md)。
+```bash
+node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json --out .tmp/snap.json
+node bin/vaccine.mjs check .tmp/snap.json            # 全过 0 / 有命中 1 / 护栏 ERROR 2
+node bin/vaccine.mjs check cases/04-crystal-cap-unit/bad.snapshot.json
+npm run report-all                                  # 生成 docs/reports/case-01.html … case-06.html（离线 HTML+SVG 对比）
+node scripts/cross-board-eval.mjs                   # 只读扫描本机 LCEDA-Pro 工程目录做跨板评估（不存在时只测基准板）
+npm run model-eval                                  # 真实调模型：3 家 × 7 用例（OpenAI 兼容端点，环境变量见下）
+npm run agent-synth                                 # Flow B Level-1 规则合成实验
+npm run agent-synth:evidence                        # Flow B Level-2 盲证据反推实验
+```
 
-`check` 的退出码：全过 `0` / 有 FAIL `1` / 有护栏 ERROR `2`。`test` 同样 0、1、2。
+真实调模型的端点配置（只从环境变量读，Key 绝不入库）：默认 `http://127.0.0.1:8790/v1/chat/completions`（可用 `PITFALL_EVAL_ENDPOINT` 覆盖，Key 用 `PITFALL_EVAL_API_KEY`，默认本机桥占位值 `local-bridge`）。
 
 ---
 
-## 三个可运行案例（都从同一个真实 Rev2 工程派生，重新 capture）
+## 6 个可运行病例（全部来自同一个真实 `.eprj3` 工程）
 
-基础工程是我在 2026-12-23 用 AI 经过嘉立创EDA专业版 CLI 做的 **STM32F103 最小系统 Rev2**：
-**22 个器件 / 13 个网络 / 96 个物理器件引脚（65 已连网 + 31 NC）+ 40 个电源符号引脚 / 96 个焊盘 / 445 条走线 / 17 个过孔**。
-真实工程原样在 [`fixtures/stm32f103-rev2/`](fixtures/stm32f103-rev2/)。
+基础工程是作者 2026-12-23 用嘉立创EDA专业版构建的 **STM32F103 最小系统 Rev2**：22 个物理器件、13 个网络、96 个物理器件引脚（65 连网 + 31 个 `NO_CONNECT`）+ 40 个电源符号引脚、96 个 PCB 焊盘、445 条走线、17 个过孔。原工程只读存放在 [`fixtures/stm32f103-rev2/`](fixtures/stm32f103-rev2/)。
 
-| 病例 | 本仓库 bad 快照里重新算出的症状 | 疫苗 | bad 怎么来 | fixed |
+| 病例 | 故障类型 | 坏快照实际结果（真实重抓 + DRC 重算） | 目标疫苗 | 好快照 |
 |---|---|---|---|---|
-| [01 3V3 未完全连通](cases/01-3v3-open/case.md) | `D004 net "3V3" is not fully routed (16 pads in 11 disconnected groups)`；同时有 D006；tracks 435、vias 17、score 84（1 error，1 warning） | **V001** 3V3 电源网络必须全连通 | 临时副本删 10 条 3V3 走线后重 capture（`derived-fault`） | `fixed.snapshot.json` |
-| [02 BOOT0 未完全连通](cases/02-boot0-floating/case.md) | `D004 net "BOOT0" is not fully routed (2 pads in 2 disconnected groups)`；同时有 D006；tracks 441、vias 17、score 84 | **V002** BOOT0 不得悬空（须有接地电阻） | 临时副本删全部 4 条 BOOT0 走线后重 capture（`derived-fault`）；网表看着仍连接，铜上断开 | `fixed.snapshot.json` |
-| [03 GND 无铺铜](cases/03-no-pour/case.md) | 实际最终工程原样：D006 `no copper pour on the board`；`pours=0`、`pourDetails=[]`；tracks 445、vias 17、0 error / 1 warning / 96 分 | **V003** GND 必须有铺铜 | **实际 capture**（`actual-capture`） | `fixed.snapshot.json`（`derived-treatment`） |
+| [01 3V3 未完全连通](cases/01-3v3-open/case.md) | 铜连通 | 删 10 条 3V3 走线：tracks 435，D004 `3V3`（16 pads / 11 groups）+ D006，score 84，`failIds=[V001,V003]` | **V001** | `fixed.snapshot.json` 全 PASS |
+| [02 BOOT0 铜断开](cases/02-boot0-floating/case.md) | 铜连通 | 删全部 4 条 BOOT0 走线：tracks 441，D004 `BOOT0`（2 pads/2 groups）+ D006，score 84，网表仍有 R2.1/U1.44，`failIds=[V002,V003]` | **V002** | 同上 |
+| [03 GND 无铺铜](cases/03-no-pour/case.md) | 铺铜 | **原工程原样 capture**：D006、`pours=0`、tracks 445、0E/1W/score 96，`failIds=[V003]` | **V003** | 同上 |
+| [04 晶振电容 22pF→22uF](cases/04-crystal-cap-unit/case.md) | 参数（DRC 盲区） | `.esch2` 给 C8 注入 `Value="22uF"`：**DRC 0E/0W/100 分**、tracks 445、pours=1，只命中 `V004` | **V004**（JSON DSL） | 同上 |
+| [05 BOOT0 下拉 10k→10MΩ](cases/05-boot0-pull-strength/case.md) | 参数（DRC 盲区） | 给 R2 注入 `Value="10M"`：**DRC 100 分、拓扑护栏 V002 仍 PASS**，只命中 `V005` | **V005**（JSON DSL） | 同上 |
+| [06 储能电容 10uF→1nF](cases/06-decoupling-bulk-value/case.md) | 参数（DRC 盲区） | 把 3V3 上的储能电容 C2 从 10uF 注成 1nF：**DRC 100 分**，只命中 `V006` | **V006**（JSON DSL） | 同上 |
 
-每个病例目录都有自己的 `bad.snapshot.json` 和 `fixed.snapshot.json`，`case.json` 的 `fixed` 不再指向
-共享路径；`cases/00-healthy.snapshot.json` 是全局健康对照（与各病例的 fixed 内容相同）。
+**快照来源诚实标注（每份快照自带 `fixture` 字段）：**
+- **实际 capture**：只有 `03-no-pour/bad.snapshot.json` 是 `fixture.kind = actual-capture`。
+- **派生故障 `derived-fault`**：01/02 在临时工程副本删走线后重抓；04–06 在带健康铺铜的临时副本 `.esch2` 里给目标器件追加/覆盖 `Value` ATTR 后重抓（等价于在 EDA 属性面板改参数值），`fixture` 记录被删线 ID 或注入参数。
+- **派生处理 `derived-treatment`**：`cases/00-healthy.snapshot.json` 与各病例 `fixed.snapshot.json` 是在临时副本 `.epcb2` 追加一条 GND `POUR` 记录后重抓的，经真实 DRC 验证（0E/0W/100 分、多边形 4 顶点有效）。**它不是 EDA GUI 里的真实铺铜操作，也没有改动原 fixture。**
+- 历史 2026-12-23 19:14 那次事故（tracks 339 / vias 9）只有会话摘录 [`fixtures/stm32f103-rev2/incident-2026-12-23-1914.md`](fixtures/stm32f103-rev2/incident-2026-12-23-1914.md)，和 01 的回归副本不是同一文件状态，本仓库不混为一谈。
 
-**数据来源，如实说：**
+### 报告截图（由 `docs/reports/case-01.html` 与 `case-04.html` 无头浏览器渲染）
 
-- **03 bad 是实际工程的原样 capture**（`fixture.kind = actual-capture`）。
-- **01 bad**：`scripts/build-cases.mjs` 在系统临时目录复制工程，删掉 10 条 `netName=3V3` 的 LINE 记录
-  （id 写在 `bad.snapshot.json > fixture.deletedLineIds`），重算得到真正的 D004 16 pads / 11 groups；
-  tracks 445→435。**不再是把一段 D004 文本塞进健康快照。** 19:14 的历史事故是另一份被覆盖的构建
-  日志摘录（当时 tracks 339、vias 9），见
-  [`fixtures/stm32f103-rev2/incident-2026-12-23-1914.md`](fixtures/stm32f103-rev2/incident-2026-12-23-1914.md)。
-- **02 bad**：临时副本删掉全部 4 条 BOOT0 LINE 后重 capture。`nets.BOOT0` 与 `pcb.nets.BOOT0`
-  仍然是 `R2.1, U1.44`（旧 V002 只看网表会误判 PASS），但 DRC 真实报 D004 BOOT0；新 V002 会看铜连通。
-- **healthy / 所有 fixed**：在临时副本的 `.epcb2` 末尾追加一条 GND POUR 记录（layer 2，SOLID，
-  矩形 path，4 个有效顶点）后重新 `captureSnapshot` → `pours=1`、`pourDetails` 有 1 条 GND 有效多边形、
-  tracks 445、vias 17、DRC 0 error / 0 warning / score 100。这是 `derived-treatment`（派生处理），
-  **不是 EDA GUI 填铜**，没有改原 fixture。
-- **每份快照都有 `fixture` 字段**；数值请直接看每个 `*.snapshot.json` 的 `stats`、`drc`、`pcb.pourDetails`。
+病例 01 左图按 `fixture.deletedLineIds` 精确绘制 **435** 条剩余真实走线（不是拿健康图冒充坏板），D004 涉及 3V3 的走线标红，右侧为修复后 445 条走线全通的对比：
+
+![病例 01 报告](docs/assets/case-01-report.png)
+
+病例 04 两块 PCB 图几何完全一样（都是 445 线、DRC 100 分），差异在下方 BOM 表橙色高亮行（C8 22uF vs 22pF）与 V004 单护栏 FAIL：
+
+![病例 04 报告](docs/assets/case-04-report.png)
 
 ---
 
-## 它是怎么工作的
+## 6 支护栏与 JSON 规则引擎
 
-```text
-真实 .eprj3 文件夹工程
-        │  vaccine snapshot（离线：网表 + NO_CONNECT 解析 + PCB 网表 + DRC）
-        ▼
-snapshot.json  — 事实：nets / noConnectPins / unconnectedPins / pcb / drc.findings
-        │  复盘 Agent：只根据快照事实，说清「现象 → 根因 → 证据 → 怎么验证」
-        ▼
-一条疫苗护栏 guards/Vxxx-*.mjs（读快照，返回 PASS/FAIL + 证据）
-        │  双测：bad 的目标疫苗必须 FAIL、且没有任何护栏 ERROR；
-        │        fixed/健康对照必须全 PASS。bad 可同时命中其它真实故障。
-        ▼
-入库 → 新工程/改版前 `vaccine check` = 接种
-```
+| ID | 文件 | 类型 | 判定要点 | 主要适用域 |
+|---|---|---|---|---|
+| `V001` | [`guards/V001-3v3-fully-connected.mjs`](guards/V001-3v3-fully-connected.mjs) | JS 纯函数 | `tracks` 非正整数或 D004 被跳过 → 保护性 FAIL；D004 优先看 `f.net === '3V3'`（无 `net` 才解析 msg，`3V3A`/GND 不误报） | 有 `3V3` 网络的设计 |
+| `V002` | [`guards/V002-boot0-not-floating.mjs`](guards/V002-boot0-not-floating.mjs) | JS 纯函数 | 遍历所有 R 候选，要求同一电阻不同脚分别接目标启动脚（默认 `U1.44`，可 `config.boot0Pin` 改）与 GND；拒绝 BOOT0∩GND 短路；查 `pcb.nets` 与 D004 BOOT0 | 有 BOOT0 的 MCU 设计 |
+| `V003` | [`guards/V003-gnd-pour-required.mjs`](guards/V003-gnd-pour-required.mjs) | JS 纯函数 | D006 或 `pours` 非正整数 → FAIL；有 `pourDetails` 时要求存在 `kind==='POUR'`（`FILL` 不算）且 `net=GND`、`hasValidPolygon=true` | 通用铺铜规范（非致命电气故障） |
+| `V004` | [`guards/V004-crystal-load-cap.json`](guards/V004-crystal-load-cap.json) | JSON DSL | `OSC_IN`/`OSC_OUT` 到 `GND` 各至少有 1 颗 `[5pF, 47pF]` 负载电容 | **独立外置晶振**设计（模组内置晶振板域外） |
+| `V005` | [`guards/V005-boot0-pulldown-value.json`](guards/V005-boot0-pulldown-value.json) | JSON DSL | BOOT0 到 GND 有 `[1kΩ, 100kΩ]` 下拉电阻，`targetPin=U1.44`、未直连对端短路（补 V002 不查阻值盲区） | BOOT0 / STM32 启动电路 |
+| `V006` | [`guards/V006-3v3-decoupling-bands.json`](guards/V006-3v3-decoupling-bands.json) | JSON DSL | `3V3↔GND` 至少 2 颗 `[10nF,1uF]` + 至少 1 颗 `[1uF,47uF]` | 3V3 去耦（模组集成去耦场景阈值偏严，见跨板实测） |
 
-**已入库的三支疫苗**（实际文件名）
+**经验阈值声明**：5pF–47pF、4.7k–47kΩ、1k–100kΩ 等数值均为**项目工程经验阈值**（写在规则 JSON 的 `min`/`max` 中可调），**不是国标强制值**。
 
-| ID | 实际文件 | 判定依据 | 对应病例 |
+### 声明式 JSON 规则引擎（`lib/rule-dsl.mjs`）
+
+- `when` 描述**故障条件**，求值为 `true` 判 FAIL。支持 `all / any / not` 组合与 `drc_has / drc_clean / tracks_min / pour_on_net / pin_in_net / pin_connected / nets_disjoint / pcb_pins_present / pull_resistor / cap_between_nets / bom_count` 原子算子。
+- 严格 schema：拒绝拼错字段（如把 `minCount` 写成 `mincount`）；嵌套 ≤8 层、节点 ≤64；电阻阻值区分大小写 `m`/`M`，电容字符串阈值**必须带单位**（禁止裸 `"22"`）；IEEE754 15 位有效数字归一化消除 `10uF == 10e-6` 浮点毛刺；`cap_between_nets` 与 `bom_count` 缺省 `minCount=1`（修过“描述写默认 1、底层按 0 算导致 `not(...)` 恒 false”的真实 bug，已写回归测试）。
+
+### BOM 参数提取与料号兜底（`lib/snapshot.mjs`）
+
+`readBom` 排除位号含 `?` 的占位符（如 `Netport`）和 `Add into BOM=no` / `Convert to PCB=no` 的项。参数值 `valueSource` 优先级：
+`schematic.Value`（.esch2 实例覆盖） > `schematic.Name`（非 CAP/RES/IND/LED 泛型） > `design.parts` > `schematic.DeviceName`（非泛型） > **`mpn-pattern`**（保守解码三星/国巨常见阻容料号，如 `CL10C220JB8NNNC`=22pF、`CC0603KRX7R9BB104`=100nF、0603WAF 电阻码） > `none`（`value=null`）。
+
+---
+
+## EDA 接入方式（按官方规则允许的 `.eprj3` 实质接入）
+
+- 实质解析嘉立创EDA专业版 `.eprj3` 文件夹工程（`.esch2` / `.epcb2` / `design.json`），使用 vendored MIT 开源 [`easyeda-eprj3-skill`](vendor/easyeda-eprj3-skill/) v2.2.13（commit `93c2598e…`）的 `netlist.js` / `drc.js` / `eprj3.js` 计算网表与离线 DRC。
+- **NC 口径**：解析 `.esch2` 的 31 条 `ATTR NO_CONNECT=yes` 映射为 `U1.x`，传入 `runDrc(..., { placedOnly: false, noConnect })`，消除假 D007 警告。`NO_CONNECT` 是设计不连接，不等于 DNP 不贴装。`stats.pinCount = 136 = 96（物理引脚） + 40（电源符号引脚）`，96 物理引脚 = 96 焊盘。原样工程重抓与 `cases/03-no-pour/bad.snapshot.json` `deepEqual`（测试第 1 项锁定）。
+- **不带 `--design` 的注意点**：若用户工程目录没有 `design.json`，vendored DRC 使用默认间距规则（`clearance=10mil`）会报大量 `D001` 间距问题；跨板报告已专门区分 `D001` 默认间距差异与 `D004` 真未连通。
+- **`lceda-pro doctor` 原始回执已存档**：[`evidence/lceda-doctor.json`](evidence/lceda-doctor.json)（2026-12-24 运行，`exitCode=0`，stdout `{"ok":true,"value":{"endpoint":"JLCEDAPro505af9f5","connected":false,...},"durationMs":88}`）。`connected:false` 表示当时编辑器桥未连上；2026-12-23 报名前那次 `connected:true` 没有存档原始回执，本仓库**不作为证据声称**。
+
+---
+
+## AI Agent 验证（真实跑了 3 家模型，如实报告非满分结果）
+
+验证全部通过本机 OpenAI 兼容桥真实调用，记录原始 `content`、`responseModel`、`usage`、延迟、解析错误、引擎答案与哈希绑定，且支持**不联网离线复核**。判卷从不由模型完成。
+
+### 一、目录驱动判定对照实验（`scripts/model-eval.mjs` + `prompts/review-v2.md`）
+
+与早期 `review-v1` 的关键区别：
+- **防答案泄漏**：发给模型的 `snapshot` 摘要**剔除了 `fixture`（含注入方法、被删线 ID）、`sources` 和 `project.source`**；旧版把含故障答案的 `fixture.method` 发给模型属于标签泄漏，已修复。模型只能看护栏目录 `ruleCatalog`（由各护栏 `ruleText` / `describeRule` 生成）与电气/BOM/DRC 事实。
+- **7 个用例**：1 份健康对照 + 6 份病例 bad（覆盖全部 6 支护栏）。
+- 严格契约：`overall` 与 `hits`（字典序、无重复、合法 ID）必须与本地 `checkSnapshot` 完全一致；`reason` 非空且 JS 长度 `≤120`；响应 `model` 字段必须存在且等于请求模型（缺失或不符均 `modelMismatch=true` 判 `ok:false`）。
+- 本次跑测绑定：代码里程碑 `3dc42e8`，`gitDirty:false`，`prompts/review-v2.md` SHA-256 `03f6d9e9e8fb9ca47ecad0e2f13b40ba8c0139a55d5847fac3ecff9a859fcd5f`。
+
+| 模型 | 响应 `model` | 00 健康 | 01 | 02 | 03 | 04 | 05 | 06 | 汇总 |
+|---|---|---|---|---|---|---|---|---|---|
+| `deepseek-v4.1-flash` | 一致 | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | **6/7** |
+| `kimi-k3` | 一致 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **7/7** |
+| `qwen3.8-max` | 一致 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **7/7** |
+
+**DeepSeek 失败的真相（不掩饰）**：第 `02` 例它的 `hits` 判断是 `["V002","V003"]`（方向正确），但 `reason` 写了 **125 个 JS 字符，超过 120 上限**，被 `parseAnswer` 判为 `parseError`（`'reason' is 125 JS chars, must be <= 120`），该例 `ok=false`，导致 `model-eval` 脚本按规则退出码 1。我们没有放宽 120 字上限凑全过、也没有重抽直到过——原始响应保留在 [`evidence/model-runs/deepseek-v4.1-flash.json`](evidence/model-runs/deepseek-v4.1-flash.json)。这说明：模型懂规则不等于稳定遵守输出格式契约。旧版 v1 证据已被脚本自动归档进 `evidence/model-runs/archive/`。
+
+### 二、Flow B 规则合成对照实验（模型自己写护栏，`scripts/agent-synth.mjs`）
+
+4 个库外新任务（不让模型照抄 V001–V006 原题）：T1 NRST 上拉电阻（4.7k–47kΩ）、T2 NRST 复位电容（47nF–220nF）、T3 BOOT1 下拉电阻（1k–100kΩ）、T4 LED 限流电阻（100Ω–10kΩ）。坏样本分别把目标电阻/电容改成 `1M` / `1uF` / `0Ω` / `10Ω`，干扰负样本把**另一颗无关器件**改成同样异常值。判卷 5 项全过才算 PASS：DSL schema 严格合法、bad 命中（`when=true`）、healthy 不触发、干扰负样本不触发、**4 个边界探针**全过（上下含端点值应 PASS、区间外侧邻值应 FAIL）。
+
+**为什么加边界探针**：实测发现只测“极端 bad + healthy + negative”时，模型会写出比参考区间宽得多/窄得多但刚好括住极端值的规则（例如把 NRST 电容写成 10nF–470nF 或上拉写成 1k–100kΩ），也能蒙混过关。加入边界探针后，这类“过宽阈值括弧”会被当场抓出并触发修正反馈。本地测试反馈闭环是公开披露的（第 2–3 轮输入附带离线测试失败原因，**`pass≤3` 绝不冒充盲写一次过**）。
+
+**实测结果（3 家真实模型，`max_tokens=6000`，`temperature=0`）：**
+
+| 实验档位 | 给模型的信息 | 指标 | DeepSeek `v4.1-flash` | Kimi `k3` | Qwen `3.8-max` |
+|---|---|---|---|---|---|
+| **Level-1 规格→规则** | 明确给出目标网络、合格区间规格 + DSL 规范（含范例数值） | **pass@1 盲写一次过** | **4/4 (100%)** | **4/4 (100%)** | **4/4 (100%)** |
+| 同上 | 同上（上限效应明显） | pass≤3（测试反馈 ≤3 轮） | 4/4 (100%) | 4/4 (100%) | 4/4 (100%) |
+| **Level-2 盲证据反推** | 只给健康参考板与待检板 BOM + 一句通用症状；不给目标网络名与区间，系统提示词示例中性化 | **pass@1 盲写一次过** | **1/4 (25%)** | **1/4 (25%)** | **2/4 (50%)** |
+| 同上 | 第 2–3 轮允许收到具体未通过的探针值与期望反馈 | **pass≤3（测试反馈 ≤3 轮）** | **4/4 (100%)** | **4/4 (100%)** | **4/4 (100%)** |
+
+Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthesis/synthesis-evidence-runs.json`](evidence/agent-synthesis/synthesis-evidence-runs.json)）：
+- DeepSeek T1 首轮写 `min=1000Ω, max=100000Ω`（1k–100kΩ 太宽），被 `2.2kΩ`、`100kΩ` 两个应触发探针拦截，第 2 轮改对；
+- Kimi T4 首轮写 `220Ω–4.7kΩ`（上限太窄），被 `100Ω`、`10kΩ` 两个应正常探针拦截，第 2 轮仍未改对，**第 3 轮才 PASS**；
+- Qwen T1 首轮上限写 `100000Ω` 过宽，第 2 轮改对。
+
+**这组结果说明了什么（以及没说明什么）**：
+1. **证明了**：给定真实工程 BOM 证据，模型确实能自己找到异常器件、认出 `pinNets` 对应网络并生成合法 JSON 护栏（Level-2 全部在 ≤3 轮内成功）；同时，**盲写一次命中率只有 25%–50%，确定性测试判卷 + 失败反馈闭环对收敛至关重要**——这是项目“AI 提议、脚本判卷”架构的直接实证。
+2. **没有证明（诚实边界）**：Level-2 仍提供了“健康参考板 BOM 做对比”，且每块 bad 板只有 1 个参数被改。它没有测“多块故障交织、无健康参考板、连参考阈值都要模型自己查手册决定”的开放式现场诊断；而且 Level-2 的 `pass≤3` 三家最终都收敛到 100%，**在 4 题小样本下不足以排出三家模型规则归纳能力的稳定高低名次**。样本量小（每档 4 题）也是统计局限。
+
+### 证据防篡改与离线复核（`lib/verify-evidence.mjs`）
+
+`node bin/vaccine.mjs verify-evidence --include-archive` **完全不联网、不调模型**，执行：
+- 病例：重算 12 份 bad/fixed 快照的引擎结果与 `case.json` 的 `expectedFailIds` 精确相等、fixed 全 PASS、`00-healthy` 文件字节哈希一致；
+- 目录驱动模型证据：重算 `promptSha256`、7 个 `snapshotSha256`、6 个 `guardHashes`、3 个 `engineHashes`、逐例 `requestBodySha256`（用当前 `ruleCatalog` 重建请求体比对），重新 `parseAnswer`、重跑 `checkSnapshot` 核对 `ok` 与 `passed` 汇总；`archive/` 内历史证据只查内部自洽不强行套新哈希；
+- Flow B 证据：校验 `dslEngineSha256`、`scorerSha256`、系统/逐轮提示词 `promptSha256`（用重解析的历史候选重建多轮请求）与快照哈希，从原始 `content` 重新提取 JSON 并用 `scoreCandidate`（含边界探针）重判，核对 `modelMismatch` 约束、`oneShotPass`/`passAtMost3` 与 `summaryByModel`。
+篡改测试已证明改 `content`、改 `extractedRule`、翻转 `ok` 都会报错。
+
+---
+
+## 跨工程误报与故障迁移验证（4 块真实板，`scripts/cross-board-eval.mjs`）
+
+除仓库基准板外，对本机 `Documents/LCEDA-Pro/projects` 下另外 3 个真实 LCEDA-Pro 工程做了**只读**测试（运行前后全文件 SHA-256 校验一致，`readOnlyVerified=true`；报告只存聚合结果、通用引脚/网络名与文件哈希，不存用户绝对路径和私有几何快照）。完整报告：[`docs/cross-board-report.md`](docs/cross-board-report.md)，证据 JSON：[`evidence/cross-board/cross-board-results.json`](evidence/cross-board/cross-board-results.json)（绑定 `gitCommit=fcbcea9b…`，`gitDirty=false`）。
+
+| 工程 | 物理 BOM / tracks / pours | 原始 raw `failIds` | 适用域内 in-domain `failIds` |
 |---|---|---|---|
-| `V001` | [`guards/V001-3v3-fully-connected.mjs`](guards/V001-3v3-fully-connected.mjs) | `pcb.tracks` 非正整数或 `drc.skipped` 含 D004 → 保护性 FAIL；`code=D004` 的 net 严格等于 `3V3`（有 `f.net` 用字段，无 `f.net` 才精确解析 msg；`3V3A` 不算）→ FAIL | 01 |
-| `V002` | [`guards/V002-boot0-not-floating.mjs`](guards/V002-boot0-not-floating.mjs) | 配置的 BOOT0 脚（默认 `U1.44`，可用 `snapshot.config.boot0Pin` 覆盖）在 BOOT0；BOOT0∩GND 为空；**遍历所有** `R` 候选，至少一颗的两个**不同**引脚分别接 BOOT0 与 GND；若 `pcb.nets` 存在则核查 PCB 侧关键焊盘；D004 BOOT0 或 skipped D004 → FAIL | 02 |
-| `V003` | [`guards/V003-gnd-pour-required.mjs`](guards/V003-gnd-pour-required.mjs) | 有 D006 → FAIL；`pcb.pours` 必须是正整数（`0/-1/null/undefined/小数/字符串` 都 FAIL）；`pcb.pourDetails` 可用时必须有 `net=GND` 且 `hasValidPolygon=true` 的对象（pours>0 但全是其它网络也 FAIL）；pourDetails 不可用时 summary 明说未核对网络 | 03 |
+| 基准 STM32F103 Rev2 | 22 / 445 / 0 | `V003` | `V003` |
+| `DSH_ESP32-C3迷你板` | 20 / 1145 / 0 | `V002,V003,V004,V005,V006` | `V003, V006` |
+| `DSH_LED板`（仅 3 器件小灯板） | 3 / 49 / 0 | `V001`–`V006` 全触发 | `V003` |
+| `DSH_STM32最小系统` | 23 / 5025 / 0 | `V001, V002, V003` | `V001, V002, V003` |
 
-**错误处理**：护栏抛异常 → `status='ERROR'`，`overall='ERROR'`，`errorIds` 单列，**不计入 `failIds`**；
-case 协议要求 `errorIds` 为空。`check`/`test` 存在 ERROR 时退出码 `2`，普通 FAIL 为 `1`。
-bad 快照允许同时命中多个真实故障（01/02 的 bad 本来就还有 D006，因此 failIds 分别是 `[V001,V003]`、
-`[V002,V003]`）；误报控制靠健康对照和 20 个左右负样本单测，而不是禁止 bad 上的其它真实命中。
+**这次跨工程测试真抓出并修好了我们自己的 2 个 BOM bug**：
+1. 无 `design.json` 的真实工程把参数放在厂商料号名里（如 `CL10C220JB8NNNC` 22pF），原提取器读出 `value=null` 导致 V004 在健康的 22pF 晶振电容上误报——加入保守 `mpn-pattern` 解码后修复；
+2. `Netport` 的位号 `?` 被混进 BOM 当物理器件——过滤含 `?` 位号并尊重 `Add into BOM`/`Convert to PCB` 标志后修复（那块 STM32 板 `BOM=23 == 网表器件=23`，参数护栏 V004–V006 全部 PASS，剩下的 V001/V002/V003 是该板真实的 3V3 两铜皮孤岛、BOOT0 D004 和无铺铜问题）。
 
-**与常见工具的不同**
+**跨板故障迁移探针 4/4 通过**：不写死位号、按目标板自身 BOM 网络定位——在基准板 C8 注 22uF、另一块 STM32 板 C1 注 22uF（触发 V004），在两块板各自 BOOT0-GND 下拉 R2 注 10MΩ（触发 V005），坏快照命中且修好后全 PASS（注意非基准板因无 `design.json` 使用默认 10mil 间距规则，DRC 总分基数含大量 D001，探针关注的是 V004/V005 在 bad→fixed 的变化）。
 
-- 不是固定规则包：每条护栏带 `learnedFrom`、来自一次具体的翻车，并有 bad/fixed 两个可跑快照。
-- 不是让模型“自由发挥”：模型只做复盘判断；`check` 的判卷是纯函数，不调用模型，重复运行结果一致。
-- 不是只报错：`check` 输出每支护栏的 PASS/FAIL、原因、证据（D004 原文、具体引脚、计数），FAIL 退出码 1。
-- 不做自动改板、不使用自动布线、不原地修改工程；`snapshot` / `check` 都只读。
-
----
-
-## 多模型验证（同一版本、同一组快照、同一提示词）
-
-2026-12-24 17:47（Asia/Shanghai）通过本机 OpenAI 兼容桥（默认 `http://127.0.0.1:8790/v1/chat/completions`）
-真实重跑了 DeepSeek 与 Kimi。两家都看到同一组 **21/21 测试通过后的** 4 份快照摘要、同一个
-[`prompts/review-v1.md`](prompts/review-v1.md)（sha256 `52deb26947a355b3c8e287fabecac6d461aa917df2acfbbffdee7518dd8874ce`），
-输出 `{"overall","hits","reason"}` 后与**确定性引擎实际运行结果**逐项比对。
-
-| 厂商 | 响应里的 `model` | 病例 01 | 02 | 03 | 健康对照 | 汇总 |
-|---|---|---|---|---|---|---|
-| DeepSeek | `deepseek-v4.1-flash` | FAIL `V001,V003` | FAIL `V002,V003` | FAIL `V003` | PASS | **4/4** |
-| Moonshot AI（Kimi） | `kimi-k3` | FAIL `V001,V003` | FAIL `V002,V003` | FAIL `V003` | PASS | **4/4** |
-
-记录（每次请求的原始 `content`、`responseModel`、耗时、`usage`、`parsed`、`parseError`、`modelMismatch`、引擎答案）：
-[`evidence/model-runs/deepseek-v4.1-flash.json`](evidence/model-runs/deepseek-v4.1-flash.json)、
-[`evidence/model-runs/kimi-k3.json`](evidence/model-runs/kimi-k3.json)、
-[`evidence/model-runs/summary.json`](evidence/model-runs/summary.json)。
-
-证据绑定：
-
-- 每条记录带 `gitCommit`（实跑时 `af67712…`，当时 `gitDirty:false`）、`promptSha256`、
-  每个病例的 `snapshotSha256` / `snapshotContentHash` / `snapshotFileSha256`、3 个
-  guard 文件的 `guardHashes`。
-- 每条 `ok` 要求：JSON 合法、`hits` 已排序且无重复、全部是合法疫苗 ID、`overall` 与 `hits` 自洽、
-  `reason` 非空且 `reason.length <= 120`、响应 `raw.model` 与请求 `model` 一致、与引擎的
-  `overall` + `failIds` 完全对齐。
-- 旧 prompt/旧快照的原始 DeepSeek/Kimi 4/4 记录被脚本自动移到
-  `evidence/model-runs/archive/2026-12-24T05-14-…Z/`；新证据的 promptSha256 与当前 prompt 一致。
-- `scripts/model-eval.mjs` 的本地 mock HTTP 测试覆盖：正常 JSON、markdown 围栏 JSON、空 reason、
-  121 字 reason、错 hits、未知 id、响应 model 不一致、summary 按 model 合并、旧记录归档。
-  这些测试**不调用真实模型**，输出只写临时目录。
-
-模型只用于「复盘 / 判断哪支疫苗命中」；判卷与回归测试永远是确定性脚本。
-**只声称实际跑通的这两家厂商**，没有把没用过的模型写进结果。这个验证不等于“模型能自动写出新护栏”。
+**暴露出的真实泛化局限（同时报告 raw 与 in-domain，绝不拿过滤后数字掩盖原始 FAIL）**：
+- V004/V005 假定 STM32 风格的 `OSC_IN/OSC_OUT` 网络名与 BOOT0/`U1.44`，ESP32-C3 模组内置晶振、无 BOOT0 网络，套上去就 raw FAIL（因此 `domainApplicability` 只作为透明的分层参考）；
+- V001/V006 假定电源网络名叫 `3V3`（LED 小板电源叫 `VCC`）；
+- V006 的“≥2 颗 10nF–1uF”对模组已内置去耦的 ESP32-C3 方案偏严（外部只有 1×10uF + 1×100nF 也判不达标）；
+- `domainApplicability` 是作者按网络/器件特征写的启发式（见 `scripts/cross-board-eval.mjs` 并有单测），不是自动真值。
 
 ---
 
-## EDA 接入方式（诚实说明）
+## 目标验收表（对照立项与赛事规则）
 
-- **实际接入：`.eprj3` 文件夹工程离线读取**。使用 vendored 的 MIT 开源
-  [`easyeda-eprj3-skill`](vendor/easyeda-eprj3-skill/) v2.2.13（commit `93c2598e…`）
-  的 `netlist.js` / `drc.js` / `eprj3.js`，从真实工程文件算出：
-  - **NC 不再当孤儿**：在 `.esch2` 的 SCH_PAGE 里解析 31 条 `ATTR key=NO_CONNECT value=yes`，
-    通过 `parentId = <componentId>-<pinElementId>` → 该元件 Symbol 文档的 `Pin Number` 映射成
-    `U1.3, U1.4, …`。得到 `noConnectPins` 31 个、`unconnectedPins` **0** 个；把 `noConnect` 集合传给
-    `runDrc`，并在 `drc` 保留上游 `skipped` 数组。`NO_CONNECT` 是“设计上不连接”，不是 DNP（不贴装）。
-  - **引脚口径**：`stats.pinCount = 136`（兼容旧字段 `stats.pins=136`）= `componentPins=96`
-    （物理器件引脚，65 已连网 + 31 NC）+ `powerFlagPins=40`（电源符号的引脚）。96 个物理器件引脚 = 96 个 PCB 焊盘。
-  - **DRC**：`runDrc(..., { placedOnly: false, noConnect })`，显式关闭 placed-only 以免 D004/D006 被静默跳过。
-    真实最终工程是 **0 error / 1 warning（D006）/ score 96**，与 `build.log` 的最终构建统计一致；
-    之前的 D007 是缺传 `noConnect` 造成的假警告，已修复。
-  - **铺铜细节**：`pcb.pourDetails` 从 `.epcb2` 主 PCB 文档的 POUR 记录提取 `net / layer / name / pourType /
-    hasValidPolygon / pointCount`，并记录带 `netName` 的 FILL 铜几何。真实 Rev2 是 `[]`；健康副本有 1 条
-    GND POUR（4 个有效顶点）。
-- `vaccine snapshot --project ... --design ...` 可以重建
-  `cases/03-no-pour/bad.snapshot.json`（测试断言 `deepEqual`）。
-- **本机 `lceda-pro doctor` 的原始回执已存档**：[`evidence/lceda-doctor.json`](evidence/lceda-doctor.json)。
-  2026-12-24 09:45:57.830Z–09:45:58.416Z（UTC）只读运行 `lceda-pro doctor`，退出码 0，
-  stdout `{"ok":true,"value":{"endpoint":"JLCEDAPro505af9f5","connected":false,"bridgeVersion":null,
-  "versionMatch":null,"resultChannel":null},"logs":[],"durationMs":88}`，stderr 空。`connected:false`
-  表示当时没有已连接的编辑器桥，不是命令失败。2026-12-23 报名前曾观察到 `connected:true、versionMatch:true`，
-  但**原始回执未存档**，不作为文件证据。
-- **未实现 / 边界**：本版不通过 `lceda-pro invoke` 做 live capture，也没有写 EDA 的自动修复/自动布线。
-  只读快照路径满足赛事“接入 CLI **或** `.eprj3`”的要求；live 采集列入 roadmap。
-
----
-
-## 目标验收表（对照立项目标）
-
-| 编号 | 立项目标 | 怎么验收 | 结果 |
+| 编号 | 目标 | 验收证据 | 状态 |
 |---|---|---|---|
-| G1 | 读真实 `.eprj3`，不是假数据 | `node tests/run-tests.mjs`「重新 capture == 已提交快照」；22 器件 / 96 物理引脚 / 445 走线等 | ✅ PASS |
-| G2 | 至少 3 个可运行案例 | `node bin/vaccine.mjs test`：01/02/03 各一个 | ✅ 3/3 |
-| G3 | 坏板 FAIL → 修复 PASS | 坏快照的目标疫苗必须在 `failIds`、`errorIds=[]`；fixed 三支全 PASS | ✅ PASS |
-| G4 | 误报控制 | 健康对照全 PASS；V001 的 GND / 3V3A 负样本、V002 的 R1 上拉 + R2 下拉、V003 的非法 pours / 非 GND pour 等单测 | ✅ 21/21 |
-| G5 | 判卷不靠模型 | `check` 与 `tests/run-tests.mjs` 全程不调用模型/网络 | ✅ PASS |
-| G6 | 同版本同案例多模型验证 | 同一 prompt + 4 快照 + 同一 guard 源（guardHashes），DeepSeek 4/4、Kimi 4/4，证据绑定 `gitCommit=af67712…`、`gitDirty:false` | ✅ PASS |
-| G7 | 可运行、可回归、可换机 | 零 npm 第三方依赖；Node ≥20；`npm test` 28/28；Windows `core.autocrlf=true/false` 两个干净 clone 均复测通过；`--json`/退出码 0/1/2 | ✅ 28/28 |
-| G8 | 真实翻车来源有交代 | `fixture` 字段、`fixtureNote`、case.md、`cases/README.md`；派生快照标 `derived-fault` / `derived-treatment` | ✅ PASS |
-| G9 | 不自动改板、不自动布线、不改原工程 | `snapshot` / `check` 只读；没有写 EDA 的代码 | ✅ 设计边界 |
-| G10 | 中文 README、目标验收表、演示视频 | README + 本表 + [`docs/acceptance.md`](docs/acceptance.md)；视频待录 | 🟡 视频待补 |
+| G1 | 实质接入嘉立创EDA 工程（`.eprj3`） | 真实解析 `.esch2`/`.epcb2`/`design.json` + vendored DRC；原板重抓与 03 bad `deepEqual`；跨 4 块真实板测试 | ✅ 完成 |
+| G2 | 接入大模型（AI Agent 赛道） | 目录驱动判定模型实验 + Flow B 规则合成实验（模型真实写规则入库前测试），3 家模型实测记录落盘 | ✅ 完成（DeepSeek/Kimi/Qwen） |
+| G3 | ≥3 个可运行案例，坏 FAIL→修复 PASS | `node bin/vaccine.mjs test` **6/6** 通过；`expectedFailIds` 精确匹配；`verify-evidence` 离线复核通过 | ✅ 完成（6 个） |
+| G4 | 同版本、同案例至少 1 家模型实测 | 同 `review-v2.md`（sha256 `03f6d9e9…`）+ 同 7 快照哈希 + 同 6 护栏哈希实测 3 家：DeepSeek **6/7**、Kimi **7/7**、Qwen **7/7**；满足 ≥1 家实测要求 | ✅ 完成 |
+| G5 | 判卷确定性、异常隔离、误报控制 | 判卷纯函数零网络；护栏异常 `ERROR` 退出码 2 不计 `failIds`；62 项单测/mock 全过 | ✅ 完成 |
+| G6 | 可复现、跨机、字节确定性 | `.gitattributes` `* -text`；`autocrlf=true/false` 干净克隆在 Node v22.23.2 与 v24.19.0 下全过，重建病例和 HTML 报告后 `git status` 0 差异；有 `.github/workflows/ci.yml`（推送 GitHub 后生效） | ✅ 本地实测通过 |
+| G7 | 中文 README + 目标验收表 | 本 README + 本表 + [`docs/acceptance.md`](docs/acceptance.md)（含命令原始输出与退出码） | ✅ 完成 |
+| G8 | 诚实标注派生快照、不夸大模型能力 | `fixture.kind` 徽章、README 数据来源节、报告顶部声明、跨板 raw/in-domain 双列、DeepSeek 6/7 如实保留 | ✅ 完成 |
+| G9 | 公开 GitHub 仓库 + 连续真实 commit | 本地已有连续主题 commit（未 rebase 改写历史、未一次性打包传成品）；**公开 GitHub 仓库尚未创建/推送** | 🟡 **提交前必须补** |
+| G10 | 演示视频 | 已写好满足官方 7 项要素的分镜脚本 [`docs/video-script.md`](docs/video-script.md)；**视频尚未录制** | 🟡 **提交前必须补** |
 
-更细的逐项证据、命令输出与换行 clone 结果见 [`docs/acceptance.md`](docs/acceptance.md)。
-
----
-
-## 已知限制 / 未验证（不藏）
-
-- **DRC 口径**：离线 DRC 是 `easyeda-eprj3-skill` 的 vendored 实现 2.2.13，不是官方 EDA 客户端
-  DRC 的逐字节复制。规则来自 `design.json` 的 `pcb.rules`。能查 D004/D006 等，但不是完整
-  DFM/EMC/信号完整性验证。`D007` 假警告已修；当前真实坏状态只命中 D006。
-- **多页 / 多 PCB**：本版合并所有 schematic sheet 的网表与 NO_CONNECT，但只对 `all.pcb[0]` 做 DRC；
-  多板工程需扩展。
-- **健康参考是派生处理**：`00-healthy.snapshot.json` 及各 `fixed.snapshot.json` 来自“临时工程副本追加一条
-  GND POUR 记录后重新 capture”，`fixture.kind=derived-treatment`；**没有声称已经在 EDA 客户端里实际填铜**。
-- **01 / 02 bad 是派生故障**：它们从最终真实工程副本删 3V3 / BOOT0 的走线后**真实重算 DRC**，
-  不是 19:14 原始 `.eprj3` 的另一个历史存档；历史 D004 只有会话摘录。
-- **3 支疫苗**是起步清单，不代表全板正确。未接的 MCU 引脚中，31 个有 `NO_CONNECT=yes`；
-  不算 DNP（那是“不贴装”），只是设计上不连接。
-- **多模型验证的范围**：验证的是“给定已入库疫苗条件 + 快照摘要，模型能否正确给出 overall/hits/reason”；
-  ≠ 任意模型都能自动写出一条新护栏。新护栏由宿主 Agent 按 [`SKILL.md`](SKILL.md) 编写、按双测验收。
-- **没有做**：EDA 图形插件、SPICE、EMC/热仿真、自动改板、自动布线、在 EDA 里真铺铜、`lceda-pro invoke` live capture。
-- **待补赛事材料**：GitHub 公开仓库还没上传、演示视频还没录、作品还没提交。
+官方赛事规则链接：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明文章](https://oshwhub.com/article/article_lmhssouw)（截止日期 2027-02-12；参赛作品需带话题 `#嘉立创EDA AI生态热身赛`）。请提交前自行核对立项审核通过时间与报名要求。
 
 ---
+
+## 已知限制与未验证项（不藏）
+
+1. **未做 `lceda-pro invoke` 实时采集**：当前走官方允许的 `.eprj3` 离线文件解析路径；`lceda-pro doctor` 存档回执为 `connected:false`。
+2. **未在 EDA GUI 里真实铺铜**：健康对照与各 fixed 是派生 `derived-treatment`（脚本在 `.epcb2` 加一条 POUR 记录后重抓 DRC 验证），不是 GUI 铺铜命令产出。
+3. **离线 DRC 不是官方客户端 DRC 的逐字节替代**：使用 vendored `easyeda-eprj3-skill` 2.2.13，不含完整 DFM/EMC/信号完整性/电源完整性分析，也不做 SPICE 或上电实测。
+4. **多页/多 PCB 范围**：`readBom` 与 `injectSchValue` 已支持跨 `.esch2` 页面查找，`NO_CONNECT` 跨 sheet 合并；但离线 DRC 只对主 PCB `all.pcb[0]` 跑，多板工程未实测。
+5. **V001/V002/V003 的残余边界**：V001/V006 依赖 `3V3` 命名；V002/V005 默认 `U1.44`（可通过 `config.boot0Pin` 配置脚位但 V005 JSON 的 `targetPin` 是固定字段需同步改规则）；V003 只验证 GND 存在有效铺铜多边形与无 D006，不验证铺铜面积是否覆盖每一个 GND 焊盘。
+6. **DSL PASS 分支的 evidence 噪音**：`not(...)` 判 PASS 时会把内部不合格的候选器件也列在子条件 notes 里（如 V006 PASS 时列出“C3 100nF 超出 [1uF,47uF]”），阅读 summary 以首行总结为准，后续可把 PASS 分支 evidence 精简（P2 美化项）。
+7. **Flow B 实验规模**：每档 4 个任务、样本少；Level-2 提供健康参考 BOM 且单变量注入；多轮修正依赖离线测试反馈，不等于开箱即全自动运维 Agent。
+8. **跨板证据可移植性**：仓库已提交 4 块板的聚合报告与哈希供离线阅读；在其他电脑重跑 `node scripts/cross-board-eval.mjs` 时，若本机没有那 3 块私有板，只会测仓库自带基准板（原始 4 板证据已提交存档）。
+9. **AI Agent 赛道定位说明**：本项目的 Agent 属性体现在「宿主 Agent 读快照/故障复盘 → 提议 JSON DSL 或 `.mjs` 规则（`SKILL.md` 流程 B）→ 确定性双测与扰动/探针准入 → 入库接种」工作流，以及 Flow B 可复现的模型规则生成与自纠实验；而不是聊天框里裸模型直接给板子打 PASS/FAIL。这一点在提交材料中已如实降调说明。
+10. **待办赛事材料**：公开 GitHub 仓库（含推送后确认 GitHub Actions CI 跑通）、录制并上传演示视频、把仓库地址和视频链接回填本 README 与报名表。
+
+## 作品差异化（相对常见公开检查类项目）
+
+同类公开项目如 [boardproof-agent](https://github.com/minrbook/boardproof-agent)、[assertboard](https://github.com/hyr106/assertboard)、[lceda-guard](https://github.com/wangpeng3177/lceda-guard)、[jlc-guard](https://github.com/z1749922757/jlc-guard)、[eprj3-eco-pilot](https://github.com/aidileide/eprj3-eco-pilot) 各自覆盖 EDA 检查/断言/Agent 方向。本项目不跟别人拼规则数量，差异点集中在四件可核验的事：
+1. **专攻 DRC 满分的参数盲区**（V004–V006）并证明拓扑护栏 V002 对 10MΩ 弱下拉失盲；
+2. **JSON DSL + 扰动负样本 + 边界探针准入**，用 Level-1/Level-2 实测证明模型盲写只有 25%–50% 一次过、离线测试反馈闭环把三家都拉到 4/4；
+3. **离线零网络证据复核器**（重算哈希链、请求体与多轮提示词、重判原始响应）+ 精确还原 435 条真实走线的 SVG 对比报告；
+4. **拿多块真实非配套工程做只读跨板压测**，公开 raw 与 in-domain 差异、抓出并修复自身 BOM 提取缺陷、承认经验阈值在模组板上的过严边界。
 
 ## 仓库地图
 
 ```text
-bin/vaccine.mjs                 CLI：snapshot / check / test / list / case
-lib/snapshot.mjs                 .eprj3 → snapshot（只读；NO_CONNECT、pourDetails、contentHash）
-lib/guards.mjs                  护栏加载、判卷、PASS/FAIL/ERROR 与 failIds/errorIds
-lib/cases.mjs                   坏→好协议（允许坏快照有其它真实命中，禁止 ERROR）
-guards/V001-3v3-fully-connected.mjs
-guards/V002-boot0-not-floating.mjs
-guards/V003-gnd-pour-required.mjs
-cases/                          3 个病例（各自 bad/fixed）+ case.json/case.md
-cases/00-healthy.snapshot.json  全局健康对照（derived-treatment）
-fixtures/stm32f103-rev2/        真实 STM32F103 Rev2 工程 + design.json + build.log + 历史摘录
-prompts/review-v1.md            多模型验证用的同一提示词（当前 sha256 52deb269…）
-evidence/model-runs/            DeepSeek / Kimi 新实测 + summary + archive/ 旧 prompt 证据
-evidence/lceda-doctor.json      2026-12-24 实际只读 doctor 原始 stdout/stderr/退出码
-tests/run-tests.mjs             21 项核心与对抗单测
-tests/model-eval.test.mjs       7 项本地 mock HTTP 测试（不调真实模型）
-scripts/build-cases.mjs         从真实 capture 确定性重建 bad/fixed
-scripts/model-eval.mjs          与确定性引擎对齐的多模型验证命令（--outdir、归档、哈希绑定）
-vendor/easyeda-eprj3-skill/     vendored MIT 解析/DRC（7 文件 + LICENSE）
-docs/acceptance.md              逐项验收证据与边界
-SKILL.md                       Agent Skill（宿主怎么用它做复盘/种疫苗/接种）
-REVIEW.md                      外审速览：重点挑错清单与已知缺口
+bin/vaccine.mjs                  CLI：snapshot / check / test / list / case / report / verify-evidence
+lib/snapshot.mjs                 .eprj3 → 快照（NO_CONNECT、BOM 与料号解码、pourDetails、哈希）
+lib/rule-dsl.mjs                 声明式 JSON 规则引擎（严格 schema、单位解析、中文描述生成）
+lib/guards.mjs                   .mjs 与 .json 护栏混合加载、PASS/FAIL/ERROR 判卷
+lib/cases.mjs                    病例协议（failIds 精确等于 expectedFailIds）
+lib/verify-evidence.mjs          零网络证据复核器（病例、模型实测）
+lib/report.mjs                   零依赖 HTML + 内嵌 SVG 真实走线对比报告生成器
+guards/                          V001–V003(.mjs) + V004–V006(.json)
+cases/                           6 个病例目录（case.json/case.md/bad/fixed）+ 00-healthy 对照
+prompts/review-v1.md, review-v2.md  历史提示词与当前去泄漏目录驱动提示词
+scripts/build-cases.mjs          确定性重建 6 病例快照（跨页注入、copyDirSafe）
+scripts/model-eval.mjs           多模型目录判定实验（防标签泄漏、哈希绑定、旧证据自动归档）
+scripts/agent-synth.mjs          Flow B Level-1/Level-2 规则合成实验与离线重判（边界探针准入）
+scripts/cross-board-eval.mjs     跨工程只读误报、适用域分层与故障迁移探针
+scripts/build-reports.mjs        批量生成 docs/reports/case-01..06.html
+docs/acceptance.md               目标验收详细命令输出与干净克隆记录
+docs/video-script.md             演示视频分镜脚本（按 7 项官方要素设计）
+docs/cross-board-report.md       4 块真实板跨工程评估报告
+docs/reports/                    6 份离线 HTML 报告
+evidence/model-runs/             3 家模型 review-v2 实测原始记录 + summary + archive/
+evidence/agent-synthesis/        Flow B 两种模式快照 manifest 与实测原始记录
+evidence/cross-board/            跨工程评估 JSON 证据
+.github/workflows/ci.yml         GitHub Actions 离线 CI（Node 22/24 矩阵）
+tests/                           run-tests.mjs（40）+ model-eval.test.mjs（10）+ agent-synth.test.mjs（12）
+vendor/easyeda-eprj3-skill/      vendored MIT 解析/DRC 引擎与 LICENSE
+SKILL.md                         宿主 Agent 使用的接种/种疫苗流程说明
+REVIEW.md                        外审速览与自查遗留问题清单
 ```
 
 ## 许可证与致谢
 
-本仓库原创代码采用 MIT（见 [`LICENSE`](LICENSE)）。`vendor/easyeda-eprj3-skill/` 的
-7 个文件及 LICENSE 来自 [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill)
-v2.2.13（MIT，commit `93c2598e19ca433f833a32ad727aaaf3543c37ac`），详见
-[`vendor/easyeda-eprj3-skill/README.md`](vendor/easyeda-eprj3-skill/README.md)。
-真实工程 fixture 与设计数据为作者自己的 STM32F103 Rev2 工程。
-
-**演示视频：待补（本 README 的“作品材料”部分在录制后更新链接）。**
-
-> 外部审查请先看 [`REVIEW.md`](REVIEW.md)：30 秒跑法、重点挑错清单、已知缺口。
+本仓库原创代码采用 MIT（见 [`LICENSE`](LICENSE)）。`vendor/easyeda-eprj3-skill/` 内 7 个文件及 LICENSE 来自 [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) v2.2.13（MIT，commit `93c2598e19ca433f833a32ad727aaaf3543c37ac`）。基准工程 fixture 与跨板测试工程为作者自己的工程。
