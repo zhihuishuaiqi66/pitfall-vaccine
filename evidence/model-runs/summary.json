@@ -1,23 +1,46 @@
 {
-  "generatedAt": "2026-12-24T09:47:36.535Z",
-  "promptSha256": "52deb26947a355b3c8e287fabecac6d461aa917df2acfbbffdee7518dd8874ce",
+  "generatedAt": "2026-12-24T11:17:06.728Z",
+  "promptFile": "prompts/review-v2.md",
+  "promptSha256": "03f6d9e9e8fb9ca47ecad0e2f13b40ba8c0139a55d5847fac3ecff9a859fcd5f",
   "snapshotHashes": {
-    "01": "4d683a3c7d2fafb309f9aef2e0af540ab3d0595a751a3a2ff2e7a880ea2efcc1",
-    "02": "10b9689276fd1468f56800973d9303c68c3284f209375e0bca6de3ebdd2375a0",
-    "03": "486652223095214edb8a5eb2bcffc887207c924831dd4c384497d53923656022",
-    "00": "05ffd567864c02f5c346de8416b29057426d42c566cefbea97f416e674b5172d"
+    "00": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5",
+    "01": "35499d26fc459e8a64e914b9530b7c70d08b5b695bc78b62d65c9fc054985e85",
+    "02": "10ed6280afee65d1e83cf75b35a62dfed4860adce6250a971696a4b73415c315",
+    "03": "7f383eccfd76f2ef4a418de884700d3deed0da585dd9a9ad132a03b8b8c2e2c2",
+    "04": "b5e59a4e66f8f6396ae699372d0db2ee040644e0962bd8f1e07652d9b2c011e6",
+    "05": "004cd1e3b6934cd99a7ab9bc21e90f038f6c21e14323d3ce96496df8cf57ec32",
+    "06": "85b9ec5f705a5e94d2a9ebd1e1c7f321464ec5241ad5368164d9b81b78519e0c"
+  },
+  "guardHashes": {
+    "V001-3v3-fully-connected.mjs": "01c960d6a99de61b6e27ccf11672202e23e05bc8a5d44933b6d6abf3a66b3667",
+    "V002-boot0-not-floating.mjs": "e065877df036d45a1110ccec1c13422ff3974486a3c58fd913f2164075efc01b",
+    "V003-gnd-pour-required.mjs": "0c4f2ec2cbca11ff7c4477684003257d1aa1876d615469f8b179f3c4816a2481",
+    "V004-crystal-load-cap.json": "78aeead1b8f748854ae5983b239524410aa291b81ee131fc1c1b17bb769982ce",
+    "V005-boot0-pulldown-value.json": "3511f84e7ebeb5e4af0a5c13637bf5609cb0d7799b575945853865670326c1b7",
+    "V006-3v3-decoupling-bands.json": "98bc6a74d67ce2b7a86c123a86605068da6aca7bdf0de8ea6788dd49fd3f2fae"
+  },
+  "engineHashes": {
+    "lib/guards.mjs": "fcd0d7fa15a10f213902dd1783b9490caf84fd6d94744af8ad75a623c36f1f39",
+    "lib/rule-dsl.mjs": "b1c8be9b508b0a1562389671d3a383603a4dffa0fa3a4d1786bacd992953a951",
+    "lib/snapshot.mjs": "bf1dd0f04f21a8485a560d028f76eb03d3e2161ce7b1d212dc6ed846f7cf7f8a"
   },
   "models": [
     {
       "model": "deepseek-v4.1-flash",
-      "passed": 4,
-      "total": 4,
-      "allPassed": true
+      "passed": 6,
+      "total": 7,
+      "allPassed": false
     },
     {
       "model": "kimi-k3",
-      "passed": 4,
-      "total": 4,
+      "passed": 7,
+      "total": 7,
+      "allPassed": true
+    },
+    {
+      "model": "qwen3.8-max",
+      "passed": 7,
+      "total": 7,
       "allPassed": true
     }
   ]

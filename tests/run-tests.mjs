@@ -570,6 +570,19 @@ test('离线 HTML/SVG 报告：精确还原 435 条删线几何、来源徽章�
 });
 
 test('verifyCaseSnapshots 离线复核 6 个病例协议与 00 健康文件哈希', async () => {
+tests.push([
+  'judgeCaseReports 强制精确匹配 expectedFailIds（多报/少报都判不过）',
+  async () => {
+    const { judgeCaseReports } = await import('../lib/cases.mjs');
+    const c = { vaccine: 'V004', expectedFailIds: ['V004'] };
+    const goodFixed = { overall: 'PASS', failIds: [], errorIds: [] };
+    const okBad = { overall: 'FAIL', failIds: ['V004'], errorIds: [] };
+    assert.equal(judgeCaseReports(c, okBad, goodFixed).length, 0);
+    assert(judgeCaseReports(c, { ...okBad, failIds: ['V002', 'V004'] }, goodFixed).length > 0, '多报额外疫苗必须判不过');
+    assert(judgeCaseReports(c, { ...okBad, failIds: [], overall: 'PASS' }, goodFixed).length > 0, '漏报目标疫苗必须判不过');
+  },
+]);
+
   const { verifyCaseSnapshots } = await import('../lib/verify-evidence.mjs');
   const r = await verifyCaseSnapshots(REPO_ROOT);
   assert.equal(r.ok, true, r.problems.join('; '));

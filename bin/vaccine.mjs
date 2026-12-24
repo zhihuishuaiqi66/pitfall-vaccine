@@ -112,11 +112,12 @@ async function main() {
     if (!opts.project) throw new Error('report 需要 --project <工程目录>（用于绘制真实几何底图）');
     const out = opts.out || '.tmp/report.html';
     const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const compareFile = typeof opts.compare === 'string' ? opts.compare : path.join(REPO_ROOT, 'cases/00-healthy.snapshot.json');
+    const matchedCase = loadCases().find((c) => path.resolve(c.badPath) === path.resolve(file));
+    const compareFile = typeof opts.compare === 'string' ? opts.compare : (matchedCase ? matchedCase.fixedPath : path.join(REPO_ROOT, 'cases/00-healthy.snapshot.json'));
     const compareSnapshot = compareFile && fs.existsSync(compareFile) ? JSON.parse(fs.readFileSync(compareFile, 'utf8')) : null;
     const html = await buildReportHtml({
       snapshot, compareSnapshot, projectDir: path.resolve(opts.project),
-      title: opts.title || `踩坑疫苗 · ${snapshot.fixture?.kind || '快照'} 接种体检报告`,
+      title: opts.title || (matchedCase ? `病例 ${matchedCase.id} · ${matchedCase.title}` : `踩坑疫苗 · ${snapshot.fixture?.kind || '快照'} 接种体检报告`),
     });
     const absOut = path.resolve(out);
     fs.mkdirSync(path.dirname(absOut), { recursive: true });
@@ -131,8 +132,12 @@ async function main() {
       modelRunsDir: opts['model-dir'] ? path.resolve(opts['model-dir']) : path.join(REPO_ROOT, 'evidence/model-runs'),
       includeArchive: Boolean(opts['include-archive']),
     });
-    const synthFile = path.join(REPO_ROOT, 'evidence/agent-synthesis/synthesis-runs.json');
-    const synthRes = fs.existsSync(synthFile) ? verifySynthesisRuns(synthFile) : null;
+    const synthFiles = [
+      path.join(REPO_ROOT, 'evidence/agent-synthesis/synthesis-runs.json'),
+      path.join(REPO_ROOT, 'evidence/agent-synthesis/synthesis-evidence-runs.json'),
+    ].filter((f) => fs.existsSync(f));
+    const synthList = synthFiles.map((f) => ({ file: path.relative(REPO_ROOT, f), ...verifySynthesisRuns(f) }));
+    const synthRes = synthList.length ? { ok: synthList.every((x) => x.ok), files: synthList } : null;
     const ok = casesRes.ok && modelRes.ok && (synthRes ? synthRes.ok : true);
     const result = { ok, cases: casesRes, modelEvidence: modelRes, synthesisEvidence: synthRes };
     if (opts.json) {
@@ -143,8 +148,8 @@ async function main() {
       console.log(`模型实测证据离线核验：${modelRes.ok ? 'PASS' : 'FAIL'}（活跃模型记录 ${modelRes.stats.modelRecordsChecked} 份，用例判定 ${modelRes.stats.caseResultsChecked} 条${opts['include-archive'] ? `，归档文件内部一致性 ${modelRes.stats.archiveFilesChecked} 份` : ''}）`);
       for (const p of modelRes.problems) console.log(`  ! ${p}`);
       if (synthRes) {
-        console.log(`Flow B 合成实验离线重判：${synthRes.ok ? 'PASS' : 'FAIL'}`);
-        for (const p of synthRes.problems) console.log(`  ! ${p}`);
+        console.log(`Flow B 合成实验离线重判：${synthRes.ok ? 'PASS' : 'FAIL'}（${synthRes.files.length} 个证据文件）`);
+        for (const f of synthRes.files) for (const p of (f.problems || [])) console.log(`  ! ${f.file}: ${p}`);
       }
       console.log('说明：模型证据核验重算了 prompt/snapshot/guard/engine 哈希、请求体哈希、严格 parseAnswer、重跑 checkSnapshot 与 ok/passed 计数；不联网、不调模型。');
     }

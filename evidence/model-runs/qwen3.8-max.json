@@ -1,0 +1,503 @@
+{
+  "model": "qwen3.8-max",
+  "endpoint": "http://127.0.0.1:8790/v1/chat/completions",
+  "promptFile": "prompts/review-v2.md",
+  "promptSha256": "03f6d9e9e8fb9ca47ecad0e2f13b40ba8c0139a55d5847fac3ecff9a859fcd5f",
+  "promptLength": 1654,
+  "temperature": 0,
+  "maxTokens": 6000,
+  "startedAt": "2026-12-24T11:12:12.841Z",
+  "gitCommit": "3dc42e89adf4ff849322c001be0ae9a87907c036",
+  "gitDirty": false,
+  "guardHashes": {
+    "V001-3v3-fully-connected.mjs": "01c960d6a99de61b6e27ccf11672202e23e05bc8a5d44933b6d6abf3a66b3667",
+    "V002-boot0-not-floating.mjs": "e065877df036d45a1110ccec1c13422ff3974486a3c58fd913f2164075efc01b",
+    "V003-gnd-pour-required.mjs": "0c4f2ec2cbca11ff7c4477684003257d1aa1876d615469f8b179f3c4816a2481",
+    "V004-crystal-load-cap.json": "78aeead1b8f748854ae5983b239524410aa291b81ee131fc1c1b17bb769982ce",
+    "V005-boot0-pulldown-value.json": "3511f84e7ebeb5e4af0a5c13637bf5609cb0d7799b575945853865670326c1b7",
+    "V006-3v3-decoupling-bands.json": "98bc6a74d67ce2b7a86c123a86605068da6aca7bdf0de8ea6788dd49fd3f2fae"
+  },
+  "engineHashes": {
+    "lib/guards.mjs": "fcd0d7fa15a10f213902dd1783b9490caf84fd6d94744af8ad75a623c36f1f39",
+    "lib/rule-dsl.mjs": "b1c8be9b508b0a1562389671d3a383603a4dffa0fa3a4d1786bacd992953a951",
+    "lib/snapshot.mjs": "bf1dd0f04f21a8485a560d028f76eb03d3e2161ce7b1d212dc6ed846f7cf7f8a"
+  },
+  "ruleCatalogSha256": "3d4adf2ca73a1d165cfc072c6894e8f5ad6a13a55114f649b710853ae6cfc8a1",
+  "snapshotHashes": {
+    "00": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5",
+    "01": "35499d26fc459e8a64e914b9530b7c70d08b5b695bc78b62d65c9fc054985e85",
+    "02": "10ed6280afee65d1e83cf75b35a62dfed4860adce6250a971696a4b73415c315",
+    "03": "7f383eccfd76f2ef4a418de884700d3deed0da585dd9a9ad132a03b8b8c2e2c2",
+    "04": "b5e59a4e66f8f6396ae699372d0db2ee040644e0962bd8f1e07652d9b2c011e6",
+    "05": "004cd1e3b6934cd99a7ab9bc21e90f038f6c21e14323d3ce96496df8cf57ec32",
+    "06": "85b9ec5f705a5e94d2a9ebd1e1c7f321464ec5241ad5368164d9b81b78519e0c"
+  },
+  "cases": [
+    {
+      "caseId": "00",
+      "name": "healthy-control",
+      "file": "cases/00-healthy.snapshot.json",
+      "snapshotSha256": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5",
+      "snapshotContentHash": "223aed0c5c705ff62d7052fd0f29352469a6e1382ec78178e7fe2f1beb5b5612",
+      "snapshotFileSha256": "db85ae4ba481d7bcb2c1e128e7fc998ab25aebf24739539ac34c4e3cfb272d77",
+      "declaredExpectation": {
+        "overall": "PASS",
+        "failedIds": []
+      },
+      "engine": {
+        "overall": "PASS",
+        "failedIds": []
+      },
+      "parsed": {
+        "overall": "PASS",
+        "hits": [],
+        "reason": "3V3/BOOT0/GND/晶振/去耦均满足：R2=10k，C8/C9=22pF，C2=10uF，GND铺铜有效，无DRC异常"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "13e9c7a527064d8bcd5eb07aaea41b35e14e6a60b19bdf5e209591e544c56d57",
+      "response": {
+        "elapsedMs": 51548,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-ab41d7da-129c-41b8-97e9-2a9a9fbc43f6",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5014,
+          "completion_tokens": 2519,
+          "total_tokens": 7533,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2453
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.025142,
+            "allowance": 0.100568,
+            "tokens": {
+              "input": 5014,
+              "output": 2519,
+              "reasoning": 2453,
+              "cache_read": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "13e9c7a527064d8bcd5eb07aaea41b35e14e6a60b19bdf5e209591e544c56d57",
+        "content": "{\"overall\":\"PASS\",\"hits\":[],\"reason\":\"3V3/BOOT0/GND/晶振/去耦均满足：R2=10k，C8/C9=22pF，C2=10uF，GND铺铜有效，无DRC异常\"}",
+        "reasoningChars": 5975
+      }
+    },
+    {
+      "caseId": "01",
+      "name": "3v3-open",
+      "file": "cases/01-3v3-open/bad.snapshot.json",
+      "snapshotSha256": "35499d26fc459e8a64e914b9530b7c70d08b5b695bc78b62d65c9fc054985e85",
+      "snapshotContentHash": "322d9999d53b27b2225863637e425359e34130e7688a7b25305d8f756ca6f421",
+      "snapshotFileSha256": "f8c86d1c261771b3bb4da36df771296312454f94fe461bcdb5b9c17b229423f4",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V001",
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V001",
+          "V003"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V001",
+          "V003"
+        ],
+        "reason": "V001:D004报3V3未全连通；V003:D006无铺铜且pours=0。"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "3d7941e7a58e9a7599ff4daed982a7aeebd1dd8de57db45b8c51713eebbf5ecb",
+      "response": {
+        "elapsedMs": 32624,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-64495d03-f6c8-4d54-894d-98869bd0cd01",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5029,
+          "completion_tokens": 1658,
+          "total_tokens": 6687,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1602
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.018214,
+            "allowance": 0.072856,
+            "tokens": {
+              "input": 4005,
+              "output": 1658,
+              "reasoning": 1602,
+              "cache_read": 1024,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "3d7941e7a58e9a7599ff4daed982a7aeebd1dd8de57db45b8c51713eebbf5ecb",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V001\",\"V003\"],\"reason\":\"V001:D004报3V3未全连通；V003:D006无铺铜且pours=0。\"}",
+        "reasoningChars": 3894
+      }
+    },
+    {
+      "caseId": "02",
+      "name": "boot0-floating",
+      "file": "cases/02-boot0-floating/bad.snapshot.json",
+      "snapshotSha256": "10ed6280afee65d1e83cf75b35a62dfed4860adce6250a971696a4b73415c315",
+      "snapshotContentHash": "020b1add848b4d558eabcb04a577ab10f75eada692c68dde5073ec597afe5237",
+      "snapshotFileSha256": "faf5c287bc6c1286c27b3435fcd440c1db4b1323812c041f7472cb3c0271c665",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V002",
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V002",
+          "V003"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V002",
+          "V003"
+        ],
+        "reason": "V002:D004网络BOOT0未连通；V003:D006且pours=0、无GND POUR；其余规则通过"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "6214a459488e6a9d8b7b72fa2b2e8a89d4cd268d9fdd97d6241426b65b7e9790",
+      "response": {
+        "elapsedMs": 44409,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-07b7bf4b-72f3-4c17-8cc1-29a01dfce78f",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5024,
+          "completion_tokens": 2158,
+          "total_tokens": 7182,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2099
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.021204,
+            "allowance": 0.084816,
+            "tokens": {
+              "input": 4000,
+              "output": 2158,
+              "reasoning": 2099,
+              "cache_read": 1024,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "6214a459488e6a9d8b7b72fa2b2e8a89d4cd268d9fdd97d6241426b65b7e9790",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V002\",\"V003\"],\"reason\":\"V002:D004网络BOOT0未连通；V003:D006且pours=0、无GND POUR；其余规则通过\"}",
+        "reasoningChars": 4845
+      }
+    },
+    {
+      "caseId": "03",
+      "name": "no-pour",
+      "file": "cases/03-no-pour/bad.snapshot.json",
+      "snapshotSha256": "7f383eccfd76f2ef4a418de884700d3deed0da585dd9a9ad132a03b8b8c2e2c2",
+      "snapshotContentHash": "8700317e8dea0c49b6d4969c5822fceb7d33bd58c96a49162b5059e867e4c3a6",
+      "snapshotFileSha256": "a918230c5467422f4b323b6c929043e2e6ac200367279fa34ca78438d2f8c1f4",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V003"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V003"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V003"
+        ],
+        "reason": "D006提示无地铺铜；pours=0且无GND POUR，命中V003；其余未命中。"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "e3aeae9000da4157a60a8a5830d6e8414ff9d4c297b86a6788cf36900f03165b",
+      "response": {
+        "elapsedMs": 29163,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-136d1986-82e5-488b-bdcd-b4d2bbf11471",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 4983,
+          "completion_tokens": 1448,
+          "total_tokens": 6431,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1400
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.016862,
+            "allowance": 0.067448,
+            "tokens": {
+              "input": 3959,
+              "output": 1448,
+              "reasoning": 1400,
+              "cache_read": 1024,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "e3aeae9000da4157a60a8a5830d6e8414ff9d4c297b86a6788cf36900f03165b",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V003\"],\"reason\":\"D006提示无地铺铜；pours=0且无GND POUR，命中V003；其余未命中。\"}",
+        "reasoningChars": 3386
+      }
+    },
+    {
+      "caseId": "04",
+      "name": "crystal-cap-unit",
+      "file": "cases/04-crystal-cap-unit/bad.snapshot.json",
+      "snapshotSha256": "b5e59a4e66f8f6396ae699372d0db2ee040644e0962bd8f1e07652d9b2c011e6",
+      "snapshotContentHash": "46b0feb3caf9903ec153b2d22504c934931b0e44471fef3e0ec2af447d1fc74c",
+      "snapshotFileSha256": "c3d264d4c079dd2a2ba619f27501d584390bf134f806c54285c182feb1dac436",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V004"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V004"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V004"
+        ],
+        "reason": "V004命中：OSC_IN-GND仅C8=22uF，不在5pF–47pF；OSC_OUT有C9=22pF。"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "61eaa938d296eb7f1fd984819676cfe38293f1f21f854a779686e363dc8454fd",
+      "response": {
+        "elapsedMs": 40674,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-fd58533d-0d86-4297-9333-367a1797fb76",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5015,
+          "completion_tokens": 1960,
+          "total_tokens": 6975,
+          "prompt_tokens_details": {
+            "cached_tokens": 2048
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1902
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.018206,
+            "allowance": 0.072824,
+            "tokens": {
+              "input": 2967,
+              "output": 1960,
+              "reasoning": 1902,
+              "cache_read": 2048,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "61eaa938d296eb7f1fd984819676cfe38293f1f21f854a779686e363dc8454fd",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V004\"],\"reason\":\"V004命中：OSC_IN-GND仅C8=22uF，不在5pF–47pF；OSC_OUT有C9=22pF。\"}",
+        "reasoningChars": 4617
+      }
+    },
+    {
+      "caseId": "05",
+      "name": "boot0-pull-strength",
+      "file": "cases/05-boot0-pull-strength/bad.snapshot.json",
+      "snapshotSha256": "004cd1e3b6934cd99a7ab9bc21e90f038f6c21e14323d3ce96496df8cf57ec32",
+      "snapshotContentHash": "af2080e03e830a01d99eac25781c6e60b1e849ecd6e84c1d506539e1036337ca",
+      "snapshotFileSha256": "5e1f22411c90e3b37339cd1d4279f5fc46300fd3a8d6ac4d2bd099c3a8baf9fb",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V005"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V005"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V005"
+        ],
+        "reason": "V005命中：R2=10MΩ在BOOT0与GND间，超出1k-100k；其余护栏均通过。"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "62602b7fd1a7e747e6a7eb85fabdb5517634636de24d9f2efc7b41e39c7eb223",
+      "response": {
+        "elapsedMs": 36105,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-f9774df1-f90f-4148-ae7f-78f2f6dd9e00",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5015,
+          "completion_tokens": 1856,
+          "total_tokens": 6871,
+          "prompt_tokens_details": {
+            "cached_tokens": 2048
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1803
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.017582,
+            "allowance": 0.070328,
+            "tokens": {
+              "input": 2967,
+              "output": 1856,
+              "reasoning": 1803,
+              "cache_read": 2048,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "62602b7fd1a7e747e6a7eb85fabdb5517634636de24d9f2efc7b41e39c7eb223",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V005\"],\"reason\":\"V005命中：R2=10MΩ在BOOT0与GND间，超出1k-100k；其余护栏均通过。\"}",
+        "reasoningChars": 4207
+      }
+    },
+    {
+      "caseId": "06",
+      "name": "decoupling-bulk-value",
+      "file": "cases/06-decoupling-bulk-value/bad.snapshot.json",
+      "snapshotSha256": "85b9ec5f705a5e94d2a9ebd1e1c7f321464ec5241ad5368164d9b81b78519e0c",
+      "snapshotContentHash": "bb7c09fc921e4460fa6477d09998ce4e72a78b336fb379b323610454913ad2b7",
+      "snapshotFileSha256": "0763d9a93e27bb2d61025b0ede64294b4a015246be7115d291e5c33c539b6ebb",
+      "declaredExpectation": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V006"
+        ]
+      },
+      "engine": {
+        "overall": "FAIL",
+        "failedIds": [
+          "V006"
+        ]
+      },
+      "parsed": {
+        "overall": "FAIL",
+        "hits": [
+          "V006"
+        ],
+        "reason": "V006：3V3-GND有4颗100nF高频去耦，但缺1uF–47uF储能电容；其余护栏通过。"
+      },
+      "parseError": null,
+      "modelMismatch": false,
+      "ok": true,
+      "requestBodySha256": "00411490bf836ea23f834b0ad6e8a838f4f709739f31aeeab63524a5cf373603",
+      "response": {
+        "elapsedMs": 59359,
+        "httpStatus": 200,
+        "responseModel": "qwen3.8-max",
+        "responseId": "chatcmpl-45e0ab82-80f6-4e35-97ff-77ee0c889f7a",
+        "finishReason": "stop",
+        "usage": {
+          "prompt_tokens": 5014,
+          "completion_tokens": 2918,
+          "total_tokens": 7932,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2861
+          },
+          "cost": 0,
+          "opencode": {
+            "billing_source": "go",
+            "list_cost": 0.025744,
+            "allowance": 0.102976,
+            "tokens": {
+              "input": 3990,
+              "output": 2918,
+              "reasoning": 2861,
+              "cache_read": 1024,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0
+            }
+          }
+        },
+        "requestBodySha256": "00411490bf836ea23f834b0ad6e8a838f4f709739f31aeeab63524a5cf373603",
+        "content": "{\"overall\":\"FAIL\",\"hits\":[\"V006\"],\"reason\":\"V006：3V3-GND有4颗100nF高频去耦，但缺1uF–47uF储能电容；其余护栏通过。\"}",
+        "reasoningChars": 6558
+      }
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "allPassed": true,
+  "finishedAt": "2026-12-24T11:17:06.727Z"
+}

@@ -18,7 +18,8 @@
     "report-all": "node scripts/build-reports.mjs",
     "cross-board": "node scripts/cross-board-eval.mjs",
     "model-eval": "node scripts/model-eval.mjs --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max",
-    "agent-synth": "node scripts/agent-synth.mjs --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max"
+    "agent-synth": "node scripts/agent-synth.mjs --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max",
+    "agent-synth:evidence": "node scripts/agent-synth.mjs --mode evidence --models deepseek-v4.1-flash,kimi-k3,qwen3.8-max"
   },
   "engines": {
     "node": ">=20"

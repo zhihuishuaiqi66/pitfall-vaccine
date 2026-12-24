@@ -1,67 +1,48 @@
-# 案例与快照
+# 案例与快照（6 个病例 + 1 份健康对照）
 
 ## 一眼看懂
 
-| 病例 | 疫苗 | 自己的 bad.snapshot.json | 自己的 fixed.snapshot.json | bad 的 `fixture.kind` |
-|---|---|---|---|---|
-| 01 3V3 未完全连通 | `V001` | 临时副本删 10 条 3V3 LINE 后重 capture：D004 3V3 16 pads/11 groups、D006，tracks 435、score 84 | 与 `00-healthy` 同内容 | `derived-fault` |
-| 02 BOOT0 未完全连通（铜断开） | `V002` | 临时副本删全部 4 条 BOOT0 LINE 后重 capture：D004 BOOT0 2 pads/2 groups、D006，tracks 441、score 84 | 与 `00-healthy` 同内容 | `derived-fault` |
-| 03 GND 无铺铜 | `V003` | 实际 Rev2 工程原样 capture：D006、pours 0、tracks 445、score 96 | 与 `00-healthy` 同内容 | `actual-capture` |
+| 病例 | 目标疫苗 | 故障类型 | `bad.snapshot.json` 怎么来的 | bad 实际 `failIds` / DRC | 好快照 | `fixture.kind` |
+|---|---|---|---|---|---|---|
+| 01 3V3 未完全连通 | `V001` | 铜连通（拓扑） | 临时工程副本删 10 条 3V3 `LINE`（tracks 445→435）后重抓 | `["V001","V003"]`（D004 3V3 + D006，score 84） | `fixed.snapshot.json`（6/6 PASS） | `derived-fault` |
+| 02 BOOT0 未完全连通（铜断开） | `V002` | 铜连通（拓扑） | 临时副本删全部 4 条 BOOT0 `LINE`（tracks 445→441）后重抓 | `["V002","V003"]`（D004 BOOT0 + D006，score 84） | 同上 | `derived-fault` |
+| 03 GND 无铺铜 | `V003` | 铺铜 | `fixtures/stm32f103-rev2/project` **原样实际 capture**（tracks 445、pours=0） | `["V003"]`（D006，0 error / 1 warning / 96 分） | 同上 | `actual-capture` |
+| 04 晶振负载电容单位写错（22pF→22uF） | `V004` | 参数（DRC 盲区） | 带 GND POUR 的临时副本在 `.esch2` 给 `C8` 注入 `Value="22uF"` 后重抓 | `["V004"]`（**DRC 0E/0W / 100 分**、findings 空、tracks 445、pours 1） | 同上 | `derived-fault` |
+| 05 BOOT0 下拉弱到 10MΩ（V002 仍 PASS） | `V005` | 参数（DRC 盲区） | 带 GND POUR 的临时副本给 `R2`（BOOT0-GND）注入 `Value="10M"` 后重抓 | `["V005"]`（**DRC 0E/0W / 100 分**，拓扑护栏 `V002` **PASS**） | 同上 | `derived-fault` |
+| 06 3V3 储能电容换小（10uF→1nF） | `V006` | 参数（DRC 盲区） | 带 GND POUR 的临时副本把 3V3 上 10uF 电容注入 `Value="1nF"` 后重抓 | `["V006"]`（**DRC 0E/0W / 100 分**） | 同上 | `derived-fault` |
 
-`cases/00-healthy.snapshot.json` 是全局健康对照，内容和每病例的 `fixed.snapshot.json` 相同：
-在临时工程副本里追加一条 GND POUR 记录后重新 capture，`pours=1`、`pourDetails` 有 GND 有效多边形、
-DRC 0 error / 0 warning / 100 分、tracks 445/vias 17。`fixture.kind` 是 `derived-treatment`。
-**不是 EDA GUI 填铜，也没有改原 fixture。**
+每病例的 `fixed.snapshot.json` 都与 `cases/00-healthy.snapshot.json` 电气内容完全一致（`contentHash` 前缀 `223aed0c5c70`，快照 `snapshotHash` 前缀 `3d8df19682c6`）：
+在临时工程副本 `.epcb2` 追加 1 条 GND POUR（layer 2、SOLID、R 矩形 path）后重抓，`fixture.kind = derived-treatment`。
+**它不是 EDA GUI 里执行的真实铺铜，也没有改原 `fixtures/` 一个字节。**
 
-## 快照里有什么（`pitfall-vaccine.snapshot.v1`）
+## 快照结构（`pitfall-vaccine.snapshot.v1`）
 
-- `nets`：网表 → `["C2.1", "U1.44", ...]`
-- `noConnectPins`：从 `.esch2` 的 `ATTR NO_CONNECT=yes`（31 条）映射出来的 `U1.x` 列表；
-  这些是设计上不连接（NC），**不是 DNP（不贴装）**
-- `unconnectedPins`：真正未连接且非 NC 的引脚；真实 Rev2 上是 `[]`
-- `pcb`：焊盘/走线/过孔/铺铜计数、`pcb.nets`、`pcb.pourDetails`
-  （POUR/FILL 的 net/layer/name/多边形是否有效/顶点数）
-- `drc`：`mode` / `skipped` / `score` / `errors` / `warnings` / `findings`
-- `stats`：`pinCount=136`（兼容 `pins=136`）= `componentPins=96` + `powerFlagPins=40`；
-  `componentPins` 里 65 已连网 + 31 NC；`pads=96`；`tracks=445`；`vias=17`；`pours=0`（真实最终工程）；
-  `drcErrors=0`、`drcWarnings=1`、`drcScore=96`
-- `sources`：工程文件与 design.json 的 SHA-256、使用的规则、`pourNet`
-- `fixture`：证据来源；**每份快照都有**
-- `contentHash`（由函数算出）不入快照，只用于忽略 sources/fixture 的电气内容哈希
+- `nets`：网表网络 → 引脚列表；`pcb.nets`：PCB 焊盘侧网络。
+- `bom`：物理器件数组，每项含 `ref`、`kind`（resistor/capacitor/…）、`value`、`valueSource`、`pins`、`pinNets`。
+  - 排除位号含 `?` 的占位符（如 `Netport`）与 `Add into BOM='no'` / `Convert to PCB='no'` 的项。
+  - `valueSource` 优先级：`schematic.Value` > `schematic.Name`（非泛型） > `design.parts` > `schematic.DeviceName`（非 CAP/RES 泛型） > `mpn-pattern`（三星/国巨常见阻容料号确定性解码） > `none`（`value:null`）。
+  - Rev2 基准板 BOM 为 22 个物理器件，`value` 不依赖 `mpn-pattern` 兜底。
+- `noConnectPins`：31 条 `ATTR NO_CONNECT=yes` 映射出的 `U1.x`（设计不连接，不等于 DNP）；`unconnectedPins` 为真孤儿（Rev2 上是 `[]`）。
+- `pcb`：`pads=96`、`tracks`、`vias=17`、`pours`、`pourDetails`（含 `kind` 区分 `POUR`/`FILL`、`hasValidPolygon`）。
+- `drc`：`score`、`errors`、`warnings`、`skipped`、`findings`（`runDrc` 显式接收 `noConnect`，所以原板不再报 D007）。
+- `stats`：`pinCount=136 = componentPins(96) + powerFlagPins(40)`，96 物理引脚 = 65 已连网 + 31 NC。
+- `sources`：工程文件与 `design.json` 的 SHA-256、`bomValuePolicy`、`pourNet` 等；快照内**不含本机绝对路径**（`project.source` 在 `captureSnapshot` 内固定为相对描述字符串）。
+- `fixture`：来源标记（`actual-capture` / `derived-fault` / `derived-treatment`），记录 `derivedFrom`、`deletedLineIds` 或 `treatment`/`injection`。
+- 哈希：`snapshotHash` 覆盖全部内容；`contentHash` 排除 `sources` 与 `fixture` 等元数据，用于比较电气内容是否相同。
 
-真实最终工程：22 器件、13 网络、96 物理器件引脚、96 焊盘、445 走线、17 过孔、0 铺铜、
-DRC **0 error / 1 warning（D006）/ 96 分**。D007 不再是警告——31 个 NC 已正确传给 DRC。
-`node bin/vaccine.mjs snapshot --project fixtures/stm32f103-rev2/project --design fixtures/stm32f103-rev2/design.json`
-可以重建 `03-no-pour/bad.snapshot.json`，测试断言逐字段 `deepEqual`。
+## 协议与误报控制
 
-## 哪些是实际输出、哪些是派生
+- **病例验收（`node bin/vaccine.mjs test` 与 `verify-evidence`）**：
+  - `bad`：`errorIds=[]`、目标疫苗在 `failIds` 中，且 `failIds` 排序后**严格等于** `case.json.expectedFailIds`（多报额外疫苗或少报都判不过）。
+  - `fixed`：全部 6 支护栏 PASS，`overall='PASS'`。
+- **为什么不禁止 bad 同时命中其它真实护栏**：01/02 删线时工程本来就没有 GND 铺铜（D006），`V003` 同时命中是事实。04–06 特意先补上 GND POUR 隔离铺铜干扰，用来证明「参数坑可以单独命中某支参数疫苗，且 DRC 满分、拓扑护栏不误报」。
+- **对抗负样本**：`tests/run-tests.mjs` 覆盖非目标网络同类扰动不误报（如把非 BOOT0 电阻注成 `10M` 不触发 V005、非晶振位置电阻容值不误触发 V004 等）、上下限边界值、`value:null` 行为、`not`/`cap_between_nets` 默认 `minCount=1` 死分支回归等。
 
-- **实际 capture**：`03-no-pour/bad.snapshot.json` ← `fixtures/stm32f103-rev2/project/` 原样。
-- **派生治疗（derived-treatment）**：`00-healthy.snapshot.json` 与三个 fixeds ←
-  临时工程副本 `.epcb2` 末尾追加一条 GND POUR 记录（layer 2、SOLID、`[['R',20,20,2360,1460,0,0]]`）后
-  重新 `captureSnapshot`。`fixture.treatment` 写明来源。
-- **派生故障（derived-fault）**：01 的 bad 是临时副本删 10 条 3V3 LINE（`fixture.deletedLineIds` 10 个 id）；
-  02 的 bad 是删全部 4 条 BOOT0 LINE。两者都重新 `captureSnapshot`，所以 `tracks/score/findings`
-  自洽。01 的 D004 文本（16 pads / 11 groups）来自真实 DRC 重算，不是把历史文本塞进快照。
-- **没有原始历史多版本**：19:14 的 D004 事故见
-  `fixtures/.../incident-2026-12-23-1914.md` 的会话摘录（原 log 被覆盖；当时 tracks 339、vias 9），
-  与 01 的回归副本不是同一个文件状态。
-
-## 协议
-
-- bad：`errorIds` 必须为空，目标疫苗在 `failIds`。**允许同时命中其它真实故障**
-  （01/02 的 bad 还有真实 D006，所以 01 的 failIds 是 `[V001,V003]`、02 是 `[V002,V003]`、03 是 `[V003]`）。
-- fixed：所有疫苗 PASS，没有 FAIL / ERROR。
-- 误报控制放在健康对照和 21 项对抗单测里，而不是靠“坏快照只能有一支 FAIL”。
-
-## 运行
+## 复现与报告
 
 ```bash
+node scripts/build-cases.mjs        # 在临时目录重建全部病例与 00-healthy，不碰原 fixture
 node bin/vaccine.mjs test
-node bin/vaccine.mjs test --case 01
-node bin/vaccine.mjs check cases/01-3v3-open/bad.snapshot.json
-node bin/vaccine.mjs check cases/00-healthy.snapshot.json
+npm run report-all                  # 离线生成 docs/reports/case-01.html … case-06.html（按 deletedLineIds 还原真实走线）
+node bin/vaccine.mjs verify-evidence --include-archive
 ```
-
-`node tests/run-tests.mjs`（21 项）验证以上数字；`node scripts/build-cases.mjs` 从真实 fixture
-在临时目录重建所有快照（原 fixture 不变）。

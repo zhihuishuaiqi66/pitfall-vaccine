@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, captureSnapshot, snapshotHash } from '../lib/snapshot.mjs';
 import { validateRule, evaluateNode, DSL_SPEC_TEXT } from '../lib/rule-dsl.mjs';
@@ -32,6 +33,7 @@ export const DEFAULT_PROJECT = path.join(REPO_ROOT, 'fixtures/stm32f103-rev2/pro
 export const SYNTH_DIR = path.join(REPO_ROOT, 'evidence/agent-synthesis');
 export const SNAP_DIR = path.join(SYNTH_DIR, 'snapshots');
 export const RUNS_FILE = path.join(SYNTH_DIR, 'synthesis-runs.json');
+export const EVIDENCE_RUNS_FILE = path.join(SYNTH_DIR, 'synthesis-evidence-runs.json');
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -40,24 +42,28 @@ export const HELDOUT_SPECS = [
     id: 'T1-nrst-pullup',
     title: 'NRST 上拉电阻区间偏离',
     targetRef: 'R1', badValue: '1M', negRef: 'R4', negValue: '1M',
+    probes: [{ ref: 'R1', value: '4.7kΩ', shouldBeHealthy: true }, { ref: 'R1', value: '47kΩ', shouldBeHealthy: true }, { ref: 'R1', value: '2.2kΩ', shouldBeHealthy: false }, { ref: 'R1', value: '100kΩ', shouldBeHealthy: false }],
     description: '复位网络 NRST 与电源网络 3V3 之间应当存在一颗上拉电阻（上拉即接到电源 3V3，不是 GND），其阻值必须在 4.7kΩ 到 47kΩ 之间（含边界值）。当 NRST 与 3V3 之间没有落入该区间的电阻（例如上拉电阻被错焊成了 1MΩ，或阻值过小/过大）时判为异常。注意：判定范围只限 NRST 与 3V3 之间的上拉电阻，其他电阻（如接在 3V3 与 LED_PWR_A 之间的限流电阻 R4）变化不应引起误报。',
   },
   {
     id: 'T2-nrst-cap-value',
     title: 'NRST 复位电容容值异常',
     targetRef: 'C7', badValue: '1uF', negRef: 'C8', negValue: '1uF',
+    probes: [{ ref: 'C7', value: '47nF', shouldBeHealthy: true }, { ref: 'C7', value: '220nF', shouldBeHealthy: true }, { ref: 'C7', value: '22nF', shouldBeHealthy: false }, { ref: 'C7', value: '330nF', shouldBeHealthy: false }],
     description: '复位网络 NRST 与 GND 之间的复位电容容值必须在 47nF 到 220nF 之间（含边界值）。当 NRST 与 GND 之间没有落入该区间的电容时判为异常。注意：只针对 NRST 网络与 GND 之间的电容，晶振或其他支路电容容值变化不应误报。',
   },
   {
     id: 'T3-boot1-pulldown',
     title: 'BOOT1 下拉电阻短路/阻值异常',
     targetRef: 'R3', badValue: '0Ω', negRef: 'R5', negValue: '0Ω',
+    probes: [{ ref: 'R3', value: '1kΩ', shouldBeHealthy: true }, { ref: 'R3', value: '100kΩ', shouldBeHealthy: true }, { ref: 'R3', value: '330Ω', shouldBeHealthy: false }, { ref: 'R3', value: '470kΩ', shouldBeHealthy: false }],
     description: '启动配置引脚 BOOT1 必须有对 GND 的有效下拉电阻，其阻值必须在 1kΩ 到 100kΩ 之间（含边界值）。当 BOOT1 与 GND 之间没有落入该区间内的下拉电阻（例如被错焊成 0Ω 直接拉死，或阻值过大失去下拉作用）时判为异常。注意：只针对 BOOT1 网络，其他网络上的电阻变化（例如 LED 支路）不应误报。',
   },
   {
     id: 'T4-led-current-limit',
     title: 'LED 限流电阻过小导致过流',
     targetRef: 'R4', badValue: '10Ω', negRef: 'R2', negValue: '10Ω',
+    probes: [{ ref: 'R4', value: '100Ω', shouldBeHealthy: true }, { ref: 'R4', value: '10kΩ', shouldBeHealthy: true }, { ref: 'R4', value: '47Ω', shouldBeHealthy: false }, { ref: 'R4', value: '22kΩ', shouldBeHealthy: false }],
     description: '电源网络 3V3 到 LED 正极网络 LED_PWR_A 之间的限流电阻阻值必须在 100Ω 到 10kΩ 之间（含边界值）。当 3V3 与 LED_PWR_A 之间没有落入该区间的电阻（例如错焊成 10Ω 小电阻导致 LED 过流）时判为异常。注意：阻值条件必须限定在 3V3–LED_PWR_A 这条支路两端，BOOT0 等其他支路的电阻同样改成小阻值时不能误报。',
   },
 ];
@@ -173,8 +179,8 @@ export function extractRuleJson(content) {
 /**
  * Offline deterministic admission scoring of one candidate rule.
  */
-export function scoreCandidate(rule, snapshots) {
-  const checks = { schemaOk: false, badCaught: false, healthyClean: false, negativeClean: false };
+export function scoreCandidate(rule, snapshots, probes = []) {
+  const checks = { schemaOk: false, badCaught: false, healthyClean: false, negativeClean: false, probesPass: false };
   const failures = [];
   const schemaErr = validateRule(rule);
   if (schemaErr) {
@@ -191,6 +197,20 @@ export function scoreCandidate(rule, snapshots) {
   if (!checks.badCaught) failures.push('漏报：在目标故障快照（bad）上 when 求值为 false，未抓到异常');
   if (!checks.healthyClean) failures.push('误报：在健康对照快照（fixed/healthy）上 when 求值为 true，把正常板判成了故障');
   if (!checks.negativeClean) failures.push('误报：在【非目标网络同类型扰动】负样本（negative，把无关器件改成同样异常值、目标器件保持正常）上 when 求值为 true，说明规则没把条件限定在指定网络/器件范围');
+  checks.probesPass = true;
+  for (const probe of probes || []) {
+    const ps = structuredClone(snapshots.fixed);
+    const item = ps.bom.find((x) => x.ref === probe.ref);
+    if (!item) { checks.probesPass = false; failures.push(`探针位号 ${probe.ref} 不在 BOM`); continue; }
+    item.value = probe.value;
+    item.valueSource = 'probe-injection';
+    const fired = evaluateNode(rule.when, ps).ok;
+    const ok = fired === !probe.shouldBeHealthy;
+    if (!ok) {
+      checks.probesPass = false;
+      failures.push(`边界探针未通过：${probe.ref} 参数设为 ${probe.value} 时应判${probe.shouldBeHealthy ? '正常（不触发）' : '异常（触发）'}，你的规则${fired ? '触发了' : '未触发'}`);
+    }
+  }
   return { pass: failures.length === 0, checks, failures };
 }
 
@@ -207,7 +227,26 @@ export const SYNTH_SYSTEM_PROMPT = `${DSL_SPEC_TEXT}
  * Build the round-N user message. Round 1 is the pure one-shot prompt;
  * later rounds append ONLY offline test-failure feedback (disclosed test-feedback loop).
  */
-export function buildUserMessage(spec, prevRounds = []) {
+export function buildUserMessage(spec, prevRounds = [], options = {}) {
+  const mode = options.mode || 'spec';
+  if (mode === 'evidence') {
+    const snaps = options.snapshots;
+    if (!snaps) throw new Error('evidence 模式 buildUserMessage 需要 options.snapshots');
+    const compact = (bom) => bom.map((x) => ({ ref: x.ref, kind: x.kind, value: x.value, pinNets: x.pinNets }));
+    const head = [
+      '【任务：盲证据反推——根据参考板与待检板差异找出参数缺陷并编写检出规则】',
+      '现象：STM32 最小系统板通电后功能异常。离线几何 DRC 为 0 error / 0 warning（满分），说明铜线连通与间距合规，问题出在器件参数本身。下面给出一块同型号正常参考板与待检板的完整 BOM（value 与 pinNets）。请对比两者找出被改动的器件，阅读该器件 pinNets 确定两端网络，并运用工程常识设定合理区间，编写一条针对该支路参数缺陷的通用 JSON 规则。',
+      '约束：规则必须按电气网络关系定位（用 net/toNet 或 netA/netB），不能写死器件位号；除了改动目标支路外，其他任何无关器件被改成同样异常值都不应触发你的规则。',
+      '',
+      '【正常参考板 BOM（全部正常）】',
+      JSON.stringify(compact(snaps.fixed.bom)),
+      '【待检板 BOM（含本次故障，其余与参考板一致）】',
+      JSON.stringify(compact(snaps.bad.bom)),
+      `【待检板 DRC】errors=${snaps.bad.drc.errors} warnings=${snaps.bad.drc.warnings} score=${snaps.bad.drc.score}`,
+    ].join('\n');
+    if (!prevRounds.length) return `${head}\n\n【本次要求】只输出 1 份候选规则 JSON 对象。`;
+    return appendFeedback(head, prevRounds);
+  }
   const head = [
     `【任务】请编写一条 JSON 规则检出下面的参数故障（库外新场景）：`,
     spec.description,
@@ -217,16 +256,43 @@ export function buildUserMessage(spec, prevRounds = []) {
     '- 电路拓扑提示：电阻/电容两端引脚分别接在不同网络上时，才能用 pull_resistor / cap_between_nets 命中对应支路。',
   ].join('\n');
   if (prevRounds.length) {
-    const hist = prevRounds.map((r, idx) => {
-      const candidateText = r.extractedRule ? JSON.stringify(r.extractedRule) : `(解析失败：${r.extractError || '无 JSON'})`;
-      return `第 ${idx + 1} 轮候选：${candidateText}\n第 ${idx + 1} 轮离线测试结论：${r.score ? r.score.failures.join('；') : (r.extractError || '候选 JSON 解析失败')}`;
-    }).join('\n\n');
-    return `${head}\n\n【历史候选与离线准入测试反馈（仅测试结论，不含标准答案）】\n${hist}\n\n请根据上面附带的【离线准入测试失败原因】修正规则，重新只输出完整候选规则 JSON 对象（不要输出解释文字）。`;
+    return appendFeedback(head, prevRounds);
   }
   return `${head}\n\n【本次要求】只输出 1 份候选规则 JSON 对象。`;
 }
 
-async function defaultCallModel({ model, messages, maxTokens = 6000, endpoint, apiKey, timeoutMs = 240000 }) {
+function appendFeedback(head, prevRounds) {
+  const hist = prevRounds.map((r, idx) => {
+    const candidateText = r.extractedRule ? JSON.stringify(r.extractedRule) : `(解析失败：${r.extractError || '无 JSON'})`;
+    return `第 ${idx + 1} 轮候选：${candidateText}\n第 ${idx + 1} 轮离线测试结论：${r.score ? r.score.failures.join('；') : (r.extractError || '候选 JSON 解析失败')}`;
+  }).join('\n\n');
+  return `${head}\n\n【历史候选与离线准入测试反馈（仅测试结论，不含标准答案）】\n${hist}\n\n请根据上面附带的【离线准入测试失败原因】修正规则，重新只输出完整候选规则 JSON 对象（不要输出解释文字）。`;
+}
+
+export const EVIDENCE_SYSTEM_PROMPT = `${DSL_SPEC_TEXT}
+
+额外硬性要求：
+- 只输出一个 JSON 对象，不要输出 markdown 代码围栏，不要输出任何解释文字。
+- 顶层必须带 id（大写字母开头的大写标识，如 "CAND1"）与 title（中文短标题）；schema 写 "pitfall-vaccine.rule.v1"。
+- when 描述【故障条件】，when 求值为 true 时判故障（FAIL），false 时判正常（PASS）。务必把语义方向想清楚：正常参考板 PASS，待检故障板 FAIL，无关器件同类扰动不误报。
+- 阻值/容值区间字符串必须带正确单位（例如 "22Ω"、"68pF" 这种带单位写法）。
+- pull_resistor 用 net 与 toNet 指定支路两端网络（方向可互换匹配），cap_between_nets 用 netA 与 netB；minCount 默认 1。`;
+
+export const EVIDENCE_DSL_SPEC_TEXT = DSL_SPEC_TEXT
+  .replace('"net":"BOOT0","toNet":"GND","min":"1kΩ","max":"100kΩ","minCount":1,"maxCount":2,"targetPin":"U1.44"', '"net":"SIG_EN","toNet":"VSS","min":"150Ω","max":"330Ω","minCount":1"')
+  .replace('支持 "1k"、"4.7kΩ"、"100R"、"10R" 等写法', '支持 "150R"、"220Ω" 等写法')
+  .replace('"netA":"3V3","netB":"GND","min":"10nF","max":"1uF","minCount":2,"maxCount":5"', '"netA":"VREF","netB":"AGND","min":"33nF","max":"330nF","minCount":1"')
+  .replace('如 "22pF"、"100nF"、"10uF"、"1mF"', '如 "18pF"、"680nF"')
+  .replace('"net":"BOOT0","pins":["U1.44"]', '"net":"SIG_EN","pins":["U2.1"]')
+  .replace('"netA":"BOOT0","netB":"GND"', '"netA":"SIG_EN","netB":"VSS"');
+
+export const EVIDENCE_SYSTEM_PROMPT_REAL = EVIDENCE_DSL_SPEC_TEXT + EVIDENCE_SYSTEM_PROMPT.slice(DSL_SPEC_TEXT.length);
+
+export function synthSystemPromptForMode(mode = 'spec') {
+  return mode === 'evidence' ? EVIDENCE_SYSTEM_PROMPT_REAL : SYNTH_SYSTEM_PROMPT;
+}
+
+export async function defaultCallModel({ model, messages, maxTokens = 6000, endpoint = process.env.PITFALL_EVAL_ENDPOINT || 'http://127.0.0.1:8790/v1/chat/completions', apiKey = process.env.PITFALL_EVAL_API_KEY || 'local-bridge', timeoutMs = 240000 }) {
   const t0 = Date.now();
   const body = { model, messages, temperature: 0, max_tokens: maxTokens };
   const bodyText = JSON.stringify(body);
@@ -260,12 +326,12 @@ async function defaultCallModel({ model, messages, maxTokens = 6000, endpoint, a
  * Transport errors (HTTP/network) are retried once at the SAME round without prompt feedback;
  * logic failures advance the round with offline test feedback.
  */
-export async function runChain({ spec, model, snapshots, maxRounds = 3, callModel, transportRetries = 1, onProgress = null }) {
+export async function runChain({ spec, model, snapshots, maxRounds = 3, callModel, transportRetries = 1, onProgress = null, mode = 'spec', sysPrompt = synthSystemPromptForMode(mode) }) {
   const rounds = [];
   for (let r = 1; r <= maxRounds; r++) {
     const messages = [
-      { role: 'system', content: SYNTH_SYSTEM_PROMPT },
-      { role: 'user', content: buildUserMessage(spec, rounds) },
+      { role: 'system', content: sysPrompt },
+      { role: 'user', content: buildUserMessage(spec, rounds, { mode, snapshots }) },
     ];
     let raw = null, transportErr = null, transportAttempts = 0;
     for (let attempt = 0; attempt <= transportRetries; attempt++) {
@@ -282,34 +348,43 @@ export async function runChain({ spec, model, snapshots, maxRounds = 3, callMode
     let extractedRule = null, extractError = null, score = null;
     if (raw) {
       try { extractedRule = extractRuleJson(raw.content); } catch (e) { extractError = e.message; }
-      if (extractedRule) score = scoreCandidate(extractedRule, snapshots);
-      else score = { pass: false, checks: { schemaOk: false, badCaught: false, healthyClean: false, negativeClean: false }, failures: [`响应无法解析为规则 JSON：${extractError}`] };
+      if (extractedRule) score = scoreCandidate(extractedRule, snapshots, spec.probes);
+      else score = { pass: false, checks: { schemaOk: false, badCaught: false, healthyClean: false, negativeClean: false, probesPass: false }, failures: [`响应无法解析为规则 JSON：${extractError}`] };
     }
+    const modelMismatch = raw ? raw.responseModel !== model : false;
     const rec = {
       round: r,
       promptSha256: sha256(messages[0].content + '\n---USER---\n' + messages[1].content),
       requestBodySha256: raw ? sha256(raw.bodyText || JSON.stringify({ model, messages, temperature: 0, max_tokens: 6000 })) : null,
       transportAttempts,
       transportError: transportErr,
+      transportAborted: !raw,
       content: raw ? raw.content : null,
       finishReason: raw ? raw.finishReason : null,
       responseModel: raw ? raw.responseModel : null,
-      modelMismatch: raw ? raw.responseModel !== model : false,
+      modelMismatch,
       usage: raw ? raw.usage : null,
       latencyMs: raw ? raw.latencyMs : null,
       extractedRule,
       extractError,
       score,
-      pass: !!(score && score.pass),
+      pass: !!(score && score.pass) && !modelMismatch,
     };
     rounds.push(rec);
-    if (onProgress) onProgress(spec.id, model, r, rec.pass);
+    if (onProgress) onProgress(spec.id, model, r, rec.pass, !raw);
+    if (!raw) {
+      // Transport failure after in-round retries is an infrastructure abort, NOT a model logic round:
+      // do not feed non-existent model output into round r+1 or count it against model pass rates.
+      break;
+    }
     if (rec.pass) break;
   }
+  const abortedByTransport = rounds.some((x) => x.transportAborted);
   return {
     taskId: spec.id,
     model,
     rounds,
+    abortedByTransport,
     oneShotPass: !!(rounds[0] && rounds[0].pass),
     passAtMost3: rounds.some((x) => x.pass),
     firstPassRound: (rounds.find((x) => x.pass) || {}).round || null,
@@ -318,7 +393,7 @@ export async function runChain({ spec, model, snapshots, maxRounds = 3, callMode
   };
 }
 
-export async function runExperiment({ models, maxRounds = 3, outFile = RUNS_FILE, snapDir = SNAP_DIR, callModel = defaultCallModel, concurrency = 4, rebuildSnapshots = false }) {
+export async function runExperiment({ models, maxRounds = 3, outFile = RUNS_FILE, snapDir = SNAP_DIR, callModel = defaultCallModel, concurrency = 4, rebuildSnapshots = false, mode = 'spec' }) {
   if (rebuildSnapshots || !fs.existsSync(path.join(snapDir, 'manifest.json'))) {
     buildHeldOutSnapshots({ snapDir });
   }
@@ -327,16 +402,21 @@ export async function runExperiment({ models, maxRounds = 3, outFile = RUNS_FILE
   for (const model of models) for (const spec of HELDOUT_SPECS) tasks.push({ spec, model });
 
   const runs = [];
+  const sysPrompt = synthSystemPromptForMode(mode);
   const doc = {
     schema: 'pitfall-vaccine.synth-runs.v1',
+    mode,
     startedAt: new Date().toISOString(),
     finishedAt: null,
+    gitCommit: (() => { try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })(),
+    gitDirty: (() => { try { return execFileSync('git', ['status', '--porcelain'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim().length > 0; } catch { return null; } })(),
     temperature: 0,
     maxTokens: 6000,
     maxRounds,
     endpoint: process.env.PITFALL_EVAL_ENDPOINT || 'http://127.0.0.1:8790/v1/chat/completions',
-    promptSha256: sha256(SYNTH_SYSTEM_PROMPT),
+    promptSha256: sha256(sysPrompt),
     dslEngineSha256: sha256(fs.readFileSync(path.join(REPO_ROOT, 'lib/rule-dsl.mjs'))),
+    scorerSha256: sha256(fs.readFileSync(fileURLToPath(import.meta.url))),
     taskSpecs: HELDOUT_SPECS,
     snapshotHashes: Object.fromEntries(Object.entries(allSnapshots).map(([k, v]) => [k, {
       bad: snapshotHash(v.bad), negative: snapshotHash(v.negative), fixed: snapshotHash(v.fixed),
@@ -358,8 +438,8 @@ export async function runExperiment({ models, maxRounds = 3, outFile = RUNS_FILE
       const idx = cursor++;
       const { spec, model } = tasks[idx];
       const chain = await runChain({
-        spec, model, snapshots: allSnapshots[spec.id], maxRounds, callModel,
-        onProgress: (t, m, r, pass) => console.log(`[synth] ${m} ${t} round ${r}: ${pass ? 'PASS' : 'fail'}`),
+        spec, model, snapshots: allSnapshots[spec.id], maxRounds, callModel, mode, sysPrompt,
+        onProgress: (t, m, r, pass, aborted) => console.log(`[synth] ${m} ${t} round ${r}: ${pass ? 'PASS' : aborted ? 'TRANSPORT-ABORTED' : 'fail'}`),
       });
       runs.push(chain);
       save();
@@ -382,17 +462,21 @@ export function computeSummary(runs) {
   }
   const summaryByModel = {};
   for (const [model, list] of byModel) {
-    const n = list.length;
-    const oneShot = list.filter((x) => x.oneShotPass).length;
-    const pass3 = list.filter((x) => x.passAtMost3).length;
-    const roundsToPass = list.map((x) => x.firstPassRound || maxRoundOf(x));
+    const completed = list.filter((x) => !x.abortedByTransport);
+    const n = completed.length;
+    const transportAborted = list.length - n;
+    const oneShot = completed.filter((x) => x.oneShotPass).length;
+    const pass3 = completed.filter((x) => x.passAtMost3).length;
+    const roundsToPass = completed.map((x) => x.firstPassRound || maxRoundOf(x));
     summaryByModel[model] = {
-      tasks: n,
+      tasks: list.length,
+      completedTasks: n,
+      transportAborted,
       oneShotPass: oneShot,
-      oneShotRate: n ? Number((oneShot / n).toFixed(3)) : 0,
+      oneShotRate: n ? Number((oneShot / n).toFixed(3)) : null,
       passAtMost3: pass3,
-      passAtMost3Rate: n ? Number((pass3 / n).toFixed(3)) : 0,
-      avgRoundsToOutcome: n ? Number((roundsToPass.reduce((a, b) => a + b, 0) / n).toFixed(2)) : 0,
+      passAtMost3Rate: n ? Number((pass3 / n).toFixed(3)) : null,
+      avgRoundsToOutcome: n ? Number((roundsToPass.reduce((a, b) => a + b, 0) / n).toFixed(2)) : null,
       totalTokens: list.reduce((a, x) => a + x.totalTokens, 0),
       anyModelMismatch: list.some((x) => x.anyModelMismatch),
     };
@@ -413,23 +497,57 @@ export function verifySynthesisRuns(outFile = RUNS_FILE, snapDir = SNAP_DIR) {
   const problems = [];
   if (!fs.existsSync(outFile)) return { ok: false, problems: [`文件不存在: ${outFile}`] };
   const doc = JSON.parse(fs.readFileSync(outFile, 'utf8'));
+  if (doc.dslEngineSha256 && doc.dslEngineSha256 !== sha256(fs.readFileSync(path.join(REPO_ROOT, 'lib/rule-dsl.mjs')))) {
+    problems.push('dslEngineSha256 与当前 lib/rule-dsl.mjs 不一致（规则引擎已变更，不能用旧引擎结果冒充当前版本）');
+  }
+  const mode = doc.mode || 'spec';
+  const sysPrompt = synthSystemPromptForMode(mode);
+  if (doc.promptSha256 && doc.promptSha256 !== sha256(sysPrompt)) {
+    problems.push('promptSha256 与当前模式系统提示词不一致');
+  }
+  if (doc.scorerSha256 && doc.scorerSha256 !== sha256(fs.readFileSync(fileURLToPath(import.meta.url)))) {
+    problems.push('scorerSha256 与当前 scripts/agent-synth.mjs 不一致（评分器已变更，旧记录不能冒充当前标准）');
+  }
   const snapshots = loadHeldOutSnapshots(snapDir);
+  if (doc.snapshotHashes) {
+    for (const [taskId, hs] of Object.entries(doc.snapshotHashes)) {
+      const s = snapshots[taskId];
+      if (!s) { problems.push(`snapshotHashes 含未知任务 ${taskId}`); continue; }
+      for (const k of ['bad', 'negative', 'fixed']) {
+        if (hs[k] !== snapshotHash(s[k])) problems.push(`${taskId}.${k} 快照哈希与 doc.snapshotHashes 记录不一致`);
+      }
+    }
+  }
   for (const run of (doc.runs || [])) {
     const snaps = snapshots[run.taskId];
     if (!snaps) { problems.push(`未知 taskId ${run.taskId}`); continue; }
+    const spec = HELDOUT_SPECS.find((t) => t.id === run.taskId);
     let recomputedOneShot = false, recomputedAtMost3 = false, firstPass = null;
+    const recomputedAborted = (run.rounds || []).some((x) => x.transportAborted);
+    if (!!run.abortedByTransport !== recomputedAborted) problems.push(`${run.model}/${run.taskId} abortedByTransport 与 rounds 不一致`);
+    const prevForPrompt = [];
     for (const r of (run.rounds || [])) {
       if (r.content === null) {
-        if (r.pass !== false) problems.push(`${run.model}/${run.taskId} r${r.round} transport 失败但记为 pass`);
+        if (r.pass !== false || !r.transportError || !r.transportAborted) problems.push(`${run.model}/${run.taskId} r${r.round} transport 失败轮次标记不合法`);
         continue;
       }
+      const mismatch = r.responseModel !== run.model;
+      if (!!r.modelMismatch !== mismatch) problems.push(`${run.model}/${run.taskId} r${r.round} modelMismatch 记录与 responseModel 不一致`);
       let rule = null, err = null;
       try { rule = extractRuleJson(r.content); } catch (e) { err = e.message; }
-      const score = rule ? scoreCandidate(rule, snaps) : { pass: false, failures: [`响应无法解析为规则 JSON：${err}`] };
+      const score = rule ? scoreCandidate(rule, snaps, spec?.probes || []) : { pass: false, checks: { schemaOk: false, badCaught: false, healthyClean: false, negativeClean: false, probesPass: false }, failures: [`响应无法解析为规则 JSON：${err}`] };
+      if (spec && r.promptSha256) {
+        const expectedUser = buildUserMessage(spec, prevForPrompt, { mode, snapshots: snaps });
+        const expectedPromptHash = sha256(sysPrompt + '\n---USER---\n' + expectedUser);
+        if (r.promptSha256 !== expectedPromptHash) problems.push(`${run.model}/${run.taskId} r${r.round} promptSha256 与按历史候选重建的请求提示词不一致`);
+      }
+      prevForPrompt.push({ extractedRule: rule, extractError: err, score });
+      const effectivePass = score.pass && !mismatch;
+      if (!!r.pass !== effectivePass) problems.push(`${run.model}/${run.taskId} r${r.round} 记录 pass=${r.pass} 与离线重判 ${effectivePass}（含 modelMismatch 约束）不一致`);
       if ((r.score?.pass || false) !== score.pass) problems.push(`${run.model}/${run.taskId} r${r.round} 记录 score.pass=${r.score?.pass} 与离线重判 ${score.pass} 不一致`);
       if (JSON.stringify(r.extractedRule ?? null) !== JSON.stringify(rule)) problems.push(`${run.model}/${run.taskId} r${r.round} extractedRule 与原始响应重解析不一致`);
-      if (r.round === 1) recomputedOneShot = score.pass;
-      if (score.pass) { recomputedAtMost3 = true; if (firstPass === null) firstPass = r.round; }
+      if (r.round === 1) recomputedOneShot = effectivePass;
+      if (effectivePass) { recomputedAtMost3 = true; if (firstPass === null) firstPass = r.round; }
     }
     if (!!run.oneShotPass !== recomputedOneShot) problems.push(`${run.model}/${run.taskId} oneShotPass 与重算不一致`);
     if (!!run.passAtMost3 !== recomputedAtMost3) problems.push(`${run.model}/${run.taskId} passAtMost3 与重算不一致`);
@@ -447,8 +565,11 @@ async function main() {
     const i = args.indexOf(k);
     return i >= 0 && args[i + 1] ? args[i + 1] : def;
   };
+  const mode = getOpt('--mode', 'spec');
+  if (!['spec', 'evidence'].includes(mode)) { console.error('--mode 只能是 spec 或 evidence'); process.exitCode = 2; return; }
+  const defaultOut = mode === 'evidence' ? EVIDENCE_RUNS_FILE : RUNS_FILE;
   if (args.includes('--verify')) {
-    const res = verifySynthesisRuns(getOpt('--out', RUNS_FILE));
+    const res = verifySynthesisRuns(getOpt('--out', defaultOut));
     if (res.ok) { console.log('Flow B 合成实验离线复核通过：所有候选重新解析与重判均与记录一致。'); return; }
     for (const p of res.problems) console.error(` ! ${p}`);
     process.exitCode = 1;
@@ -461,8 +582,8 @@ async function main() {
   }
   const models = getOpt('--models', 'deepseek-v4.1-flash,kimi-k3,qwen3.8-max').split(',').map((s) => s.trim()).filter(Boolean);
   const maxRounds = Number(getOpt('--rounds', '3')) || 3;
-  const out = getOpt('--out', RUNS_FILE);
-  const doc = await runExperiment({ models, maxRounds, outFile: out, rebuildSnapshots: args.includes('--rebuild-snapshots') });
+  const out = getOpt('--out', defaultOut);
+  const doc = await runExperiment({ models, maxRounds, outFile: out, rebuildSnapshots: args.includes('--rebuild-snapshots'), mode });
   console.log(JSON.stringify(doc.summaryByModel, null, 2));
 }
 

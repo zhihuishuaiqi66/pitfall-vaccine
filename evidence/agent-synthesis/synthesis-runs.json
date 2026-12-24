@@ -1,0 +1,1261 @@
+{
+  "schema": "pitfall-vaccine.synth-runs.v1",
+  "mode": "spec",
+  "startedAt": "2026-12-24T11:26:45.712Z",
+  "finishedAt": "2026-12-24T11:27:25.395Z",
+  "gitCommit": "3dc42e89adf4ff849322c001be0ae9a87907c036",
+  "gitDirty": true,
+  "temperature": 0,
+  "maxTokens": 6000,
+  "maxRounds": 3,
+  "endpoint": "http://127.0.0.1:8790/v1/chat/completions",
+  "promptSha256": "0d3bb4ced1b53faf3bc626fb2be689d03b9f15e6be808c98953e34bfa46a8132",
+  "dslEngineSha256": "b1c8be9b508b0a1562389671d3a383603a4dffa0fa3a4d1786bacd992953a951",
+  "scorerSha256": "40dbe50a279152e1b031f0d11b51d4fbc82aa2e6f17db83a83fbcf297d6a8a4d",
+  "taskSpecs": [
+    {
+      "id": "T1-nrst-pullup",
+      "title": "NRST 上拉电阻区间偏离",
+      "targetRef": "R1",
+      "badValue": "1M",
+      "negRef": "R4",
+      "negValue": "1M",
+      "probes": [
+        {
+          "ref": "R1",
+          "value": "4.7kΩ",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R1",
+          "value": "47kΩ",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R1",
+          "value": "2.2kΩ",
+          "shouldBeHealthy": false
+        },
+        {
+          "ref": "R1",
+          "value": "100kΩ",
+          "shouldBeHealthy": false
+        }
+      ],
+      "description": "复位网络 NRST 与电源网络 3V3 之间应当存在一颗上拉电阻（上拉即接到电源 3V3，不是 GND），其阻值必须在 4.7kΩ 到 47kΩ 之间（含边界值）。当 NRST 与 3V3 之间没有落入该区间的电阻（例如上拉电阻被错焊成了 1MΩ，或阻值过小/过大）时判为异常。注意：判定范围只限 NRST 与 3V3 之间的上拉电阻，其他电阻（如接在 3V3 与 LED_PWR_A 之间的限流电阻 R4）变化不应引起误报。"
+    },
+    {
+      "id": "T2-nrst-cap-value",
+      "title": "NRST 复位电容容值异常",
+      "targetRef": "C7",
+      "badValue": "1uF",
+      "negRef": "C8",
+      "negValue": "1uF",
+      "probes": [
+        {
+          "ref": "C7",
+          "value": "47nF",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "C7",
+          "value": "220nF",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "C7",
+          "value": "22nF",
+          "shouldBeHealthy": false
+        },
+        {
+          "ref": "C7",
+          "value": "330nF",
+          "shouldBeHealthy": false
+        }
+      ],
+      "description": "复位网络 NRST 与 GND 之间的复位电容容值必须在 47nF 到 220nF 之间（含边界值）。当 NRST 与 GND 之间没有落入该区间的电容时判为异常。注意：只针对 NRST 网络与 GND 之间的电容，晶振或其他支路电容容值变化不应误报。"
+    },
+    {
+      "id": "T3-boot1-pulldown",
+      "title": "BOOT1 下拉电阻短路/阻值异常",
+      "targetRef": "R3",
+      "badValue": "0Ω",
+      "negRef": "R5",
+      "negValue": "0Ω",
+      "probes": [
+        {
+          "ref": "R3",
+          "value": "1kΩ",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R3",
+          "value": "100kΩ",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R3",
+          "value": "330Ω",
+          "shouldBeHealthy": false
+        },
+        {
+          "ref": "R3",
+          "value": "470kΩ",
+          "shouldBeHealthy": false
+        }
+      ],
+      "description": "启动配置引脚 BOOT1 必须有对 GND 的有效下拉电阻，其阻值必须在 1kΩ 到 100kΩ 之间（含边界值）。当 BOOT1 与 GND 之间没有落入该区间内的下拉电阻（例如被错焊成 0Ω 直接拉死，或阻值过大失去下拉作用）时判为异常。注意：只针对 BOOT1 网络，其他网络上的电阻变化（例如 LED 支路）不应误报。"
+    },
+    {
+      "id": "T4-led-current-limit",
+      "title": "LED 限流电阻过小导致过流",
+      "targetRef": "R4",
+      "badValue": "10Ω",
+      "negRef": "R2",
+      "negValue": "10Ω",
+      "probes": [
+        {
+          "ref": "R4",
+          "value": "100Ω",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R4",
+          "value": "10kΩ",
+          "shouldBeHealthy": true
+        },
+        {
+          "ref": "R4",
+          "value": "47Ω",
+          "shouldBeHealthy": false
+        },
+        {
+          "ref": "R4",
+          "value": "22kΩ",
+          "shouldBeHealthy": false
+        }
+      ],
+      "description": "电源网络 3V3 到 LED 正极网络 LED_PWR_A 之间的限流电阻阻值必须在 100Ω 到 10kΩ 之间（含边界值）。当 3V3 与 LED_PWR_A 之间没有落入该区间的电阻（例如错焊成 10Ω 小电阻导致 LED 过流）时判为异常。注意：阻值条件必须限定在 3V3–LED_PWR_A 这条支路两端，BOOT0 等其他支路的电阻同样改成小阻值时不能误报。"
+    }
+  ],
+  "snapshotHashes": {
+    "T1-nrst-pullup": {
+      "bad": "4b67f4082a308b03b7b5c7954f5e689256ab4a23f847a5e6ff1c5e1af65cbce5",
+      "negative": "64a35c0d27a0b0fac646509b285b5afa97375185ab461d079615e08553cd0159",
+      "fixed": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5"
+    },
+    "T2-nrst-cap-value": {
+      "bad": "4ee1790cbdd0c8249bab72204e762c04177d6b58776a35981634c70c0f61a85f",
+      "negative": "4b34dd6c3345ea1bb3b604154f6c0d6e352ab4b6add32c01f1c7b3d2e9ae93ca",
+      "fixed": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5"
+    },
+    "T3-boot1-pulldown": {
+      "bad": "1433d29e13b09adfa2258f67a327927a04d7e4ec1ea4de61374a4e4406b3e3c3",
+      "negative": "97dabdb13c022006527e85180bccd3d277e22278c25a39d2418149e063535dc7",
+      "fixed": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5"
+    },
+    "T4-led-current-limit": {
+      "bad": "38ae7b86733c2d07e1d1fc1673992e763c635b17b45407bfd99410db5452d64a",
+      "negative": "4f7f1cad761005eb516edea80470862bab6f3a80331f292d0b1989afc133a7b9",
+      "fixed": "3d8df19682c6731c867a996d85c69bbd7095ad2f44854d7598649e095e4497f5"
+    }
+  },
+  "models": [
+    "deepseek-v4.1-flash",
+    "kimi-k3",
+    "qwen3.8-max"
+  ],
+  "runs": [
+    {
+      "taskId": "T1-nrst-pullup",
+      "model": "deepseek-v4.1-flash",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "de3f9504b0cb4fa4c6bfe3ce10ac05288d35c954324b427f4877a69e82642e51",
+          "requestBodySha256": "f4898495a781b5232c0651fd3d85dd4ca310076f4e10e8cef6458c5e7769dd18",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"NRST上拉电阻缺失或阻值越界\",\"failMessage\":\"NRST与3V3之间未发现阻值在4.7kΩ至47kΩ范围内的上拉电阻\",\"tags\":[\"复位\",\"上拉电阻\",\"参数故障\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"NRST\",\"toNet\":\"3V3\",\"min\":\"4.7kΩ\",\"max\":\"47kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "deepseek-v4.1-flash",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1483,
+            "completion_tokens": 295,
+            "total_tokens": 1778,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 1280,
+              "cache_creation_input_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 173,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.00021129,
+              "allowance": 0.00012677,
+              "tokens": {
+                "input": 203,
+                "output": 295,
+                "reasoning": 173,
+                "cache_read": 1280,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 4744,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "NRST上拉电阻缺失或阻值越界",
+            "failMessage": "NRST与3V3之间未发现阻值在4.7kΩ至47kΩ范围内的上拉电阻",
+            "tags": [
+              "复位",
+              "上拉电阻",
+              "参数故障"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "NRST",
+                "toNet": "3V3",
+                "min": "4.7kΩ",
+                "max": "47kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1778,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T2-nrst-cap-value",
+      "model": "deepseek-v4.1-flash",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "cf5398a1d91672f30ba871321badead3a0ddc5434f3b8715efea49689139a3b1",
+          "requestBodySha256": "3575dc08fd5445c573ff1b465e1d8ae41a92ee2cd7bd363c11f6b46811870d68",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"NRST复位电容异常\",\"failMessage\":\"NRST与GND之间没有落入47nF到220nF区间的复位电容\",\"tags\":[\"复位\",\"电容\",\"NRST\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"cap_between_nets\",\"netA\":\"NRST\",\"netB\":\"GND\",\"min\":\"47nF\",\"max\":\"220nF\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "deepseek-v4.1-flash",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1411,
+            "completion_tokens": 358,
+            "total_tokens": 1769,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 1408,
+              "cache_creation_input_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 250,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.00021947,
+              "allowance": 0.00013168,
+              "tokens": {
+                "input": 3,
+                "output": 358,
+                "reasoning": 250,
+                "cache_read": 1408,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 3090,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "NRST复位电容异常",
+            "failMessage": "NRST与GND之间没有落入47nF到220nF区间的复位电容",
+            "tags": [
+              "复位",
+              "电容",
+              "NRST"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "cap_between_nets",
+                "netA": "NRST",
+                "netB": "GND",
+                "min": "47nF",
+                "max": "220nF",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1769,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T3-boot1-pulldown",
+      "model": "deepseek-v4.1-flash",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "c8d199214c581eb7adaee4a04b33e619f46d9c0cde8e7605edd4a81b67882f15",
+          "requestBodySha256": "4c3e4edf3a43a4cb6fcd970752018c694eaf2951370d684c507236123a6d1636",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"BOOT1缺少有效下拉电阻\",\"failMessage\":\"BOOT1 与 GND 之间没有落入 1kΩ~100kΩ 区间的有效下拉电阻\",\"tags\":[\"BOOT1\",\"下拉电阻\",\"启动配置\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"BOOT1\",\"toNet\":\"GND\",\"min\":\"1kΩ\",\"max\":\"100kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "deepseek-v4.1-flash",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1438,
+            "completion_tokens": 469,
+            "total_tokens": 1907,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 1408,
+              "cache_creation_input_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 352,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.00029012,
+              "allowance": 0.00017407,
+              "tokens": {
+                "input": 30,
+                "output": 469,
+                "reasoning": 352,
+                "cache_read": 1408,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 2803,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "BOOT1缺少有效下拉电阻",
+            "failMessage": "BOOT1 与 GND 之间没有落入 1kΩ~100kΩ 区间的有效下拉电阻",
+            "tags": [
+              "BOOT1",
+              "下拉电阻",
+              "启动配置"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "BOOT1",
+                "toNet": "GND",
+                "min": "1kΩ",
+                "max": "100kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1907,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T4-led-current-limit",
+      "model": "deepseek-v4.1-flash",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "b7663a5ed5462ed6ae9b7a114fca9797d4ef13e18332bd20513d23a00d02ebb4",
+          "requestBodySha256": "3944e2c9980ef415a86dbd6c6f35bfbd34999dae5ec9f1d55eaaf2bd93a9c2be",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"3V3至LED_PWR_A限流电阻阻值异常\",\"failMessage\":\"3V3 与 LED_PWR_A 之间缺少 100Ω～10kΩ 的限流电阻，可能导致 LED 过流\",\"tags\":[\"参数故障\",\"限流电阻\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"3V3\",\"toNet\":\"LED_PWR_A\",\"min\":\"100Ω\",\"max\":\"10kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "deepseek-v4.1-flash",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1453,
+            "completion_tokens": 367,
+            "total_tokens": 1820,
+            "prompt_tokens_details": {
+              "cached_tokens": 1280
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 241
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.00024999,
+              "allowance": 0.00014999,
+              "tokens": {
+                "input": 173,
+                "output": 367,
+                "reasoning": 241,
+                "cache_read": 1280,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 4541,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "3V3至LED_PWR_A限流电阻阻值异常",
+            "failMessage": "3V3 与 LED_PWR_A 之间缺少 100Ω～10kΩ 的限流电阻，可能导致 LED 过流",
+            "tags": [
+              "参数故障",
+              "限流电阻"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "3V3",
+                "toNet": "LED_PWR_A",
+                "min": "100Ω",
+                "max": "10kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1820,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T1-nrst-pullup",
+      "model": "kimi-k3",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "de3f9504b0cb4fa4c6bfe3ce10ac05288d35c954324b427f4877a69e82642e51",
+          "requestBodySha256": "7ecf738954968cfd7b76d802c55e9df386d6461caaa9f58f033814e9884f81fd",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"NRST上拉电阻缺失或阻值越界\",\"failMessage\":\"NRST 与 3V3 之间缺少 4.7kΩ~47kΩ 的上拉电阻\",\"tags\":[\"reset\",\"pull-up\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"NRST\",\"toNet\":\"3V3\",\"min\":\"4.7kΩ\",\"max\":\"47kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "kimi-k3",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1507,
+            "completion_tokens": 255,
+            "total_tokens": 1762,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 1408
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 129,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.0045444,
+              "allowance": 0.0181776,
+              "tokens": {
+                "input": 99,
+                "output": 255,
+                "reasoning": 129,
+                "cache_read": 1408,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 2077,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "NRST上拉电阻缺失或阻值越界",
+            "failMessage": "NRST 与 3V3 之间缺少 4.7kΩ~47kΩ 的上拉电阻",
+            "tags": [
+              "reset",
+              "pull-up"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "NRST",
+                "toNet": "3V3",
+                "min": "4.7kΩ",
+                "max": "47kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1762,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T2-nrst-cap-value",
+      "model": "kimi-k3",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "cf5398a1d91672f30ba871321badead3a0ddc5434f3b8715efea49689139a3b1",
+          "requestBodySha256": "83a836a0c9a616ca0c3075b230a9102aae423bbe4589b14b6783e69e34965b23",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"NRST复位电容容值缺失或越界\",\"failMessage\":\"NRST与GND之间缺少47nF~220nF的复位电容\",\"tags\":[\"reset\",\"capacitor\",\"NRST\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"cap_between_nets\",\"netA\":\"NRST\",\"netB\":\"GND\",\"min\":\"47nF\",\"max\":\"220nF\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "kimi-k3",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1437,
+            "completion_tokens": 199,
+            "total_tokens": 1636,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 81,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.007296,
+              "allowance": 0.029184,
+              "tokens": {
+                "input": 1437,
+                "output": 199,
+                "reasoning": 81,
+                "cache_read": 0,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 2488,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "NRST复位电容容值缺失或越界",
+            "failMessage": "NRST与GND之间缺少47nF~220nF的复位电容",
+            "tags": [
+              "reset",
+              "capacitor",
+              "NRST"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "cap_between_nets",
+                "netA": "NRST",
+                "netB": "GND",
+                "min": "47nF",
+                "max": "220nF",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1636,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T3-boot1-pulldown",
+      "model": "kimi-k3",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "c8d199214c581eb7adaee4a04b33e619f46d9c0cde8e7605edd4a81b67882f15",
+          "requestBodySha256": "99c7fd87123319a46f5bb619ec19483c93339fde7e2bd113f3552ed68466d10b",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"BOOT1缺少1k-100k对地下拉电阻\",\"failMessage\":\"BOOT1 与 GND 之间没有 1kΩ~100kΩ 的有效下拉电阻（可能被 0Ω 拉死或阻值过大）\",\"tags\":[\"BOOT1\",\"下拉电阻\",\"启动配置\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"BOOT1\",\"toNet\":\"GND\",\"min\":\"1kΩ\",\"max\":\"100kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "kimi-k3",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1462,
+            "completion_tokens": 248,
+            "total_tokens": 1710,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 112,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.008106,
+              "allowance": 0.032424,
+              "tokens": {
+                "input": 1462,
+                "output": 248,
+                "reasoning": 112,
+                "cache_read": 0,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 2230,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "BOOT1缺少1k-100k对地下拉电阻",
+            "failMessage": "BOOT1 与 GND 之间没有 1kΩ~100kΩ 的有效下拉电阻（可能被 0Ω 拉死或阻值过大）",
+            "tags": [
+              "BOOT1",
+              "下拉电阻",
+              "启动配置"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "BOOT1",
+                "toNet": "GND",
+                "min": "1kΩ",
+                "max": "100kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1710,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T4-led-current-limit",
+      "model": "kimi-k3",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "b7663a5ed5462ed6ae9b7a114fca9797d4ef13e18332bd20513d23a00d02ebb4",
+          "requestBodySha256": "42250bce58498a60030e9ebcba656275d38e380164d7083d4e2c4168775b4b18",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"3V3-LED_PWR_A限流电阻缺失或超范围\",\"failMessage\":\"3V3 与 LED_PWR_A 之间缺少 100Ω~10kΩ 的限流电阻，LED 可能过流\",\"tags\":[\"LED\",\"限流电阻\",\"电源\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"3V3\",\"toNet\":\"LED_PWR_A\",\"min\":\"100Ω\",\"max\":\"10kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "kimi-k3",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1476,
+            "completion_tokens": 275,
+            "total_tokens": 1751,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cached_tokens": 1408
+            },
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 141,
+              "rejected_prediction_tokens": 0
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.0047514,
+              "allowance": 0.0190056,
+              "tokens": {
+                "input": 68,
+                "output": 275,
+                "reasoning": 141,
+                "cache_read": 1408,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 2903,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "3V3-LED_PWR_A限流电阻缺失或超范围",
+            "failMessage": "3V3 与 LED_PWR_A 之间缺少 100Ω~10kΩ 的限流电阻，LED 可能过流",
+            "tags": [
+              "LED",
+              "限流电阻",
+              "电源"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "3V3",
+                "toNet": "LED_PWR_A",
+                "min": "100Ω",
+                "max": "10kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 1751,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T1-nrst-pullup",
+      "model": "qwen3.8-max",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "de3f9504b0cb4fa4c6bfe3ce10ac05288d35c954324b427f4877a69e82642e51",
+          "requestBodySha256": "649616d67bdf4ff64f3f1c63e55e01bf5a70d7638e9c038146e5b38b8889d3ce",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"NRSTPU1\",\"title\":\"NRST上拉电阻阻值异常\",\"failMessage\":\"NRST与3V3之间缺少4.7kΩ到47kΩ的合格上拉电阻\",\"tags\":[\"reset\",\"pull-up\",\"NRST\",\"3V3\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"NRST\",\"toNet\":\"3V3\",\"min\":\"4.7kΩ\",\"max\":\"47kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "qwen3.8-max",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1557,
+            "completion_tokens": 1166,
+            "total_tokens": 2723,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1047
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.008318,
+              "allowance": 0.033272,
+              "tokens": {
+                "input": 533,
+                "output": 1166,
+                "reasoning": 1047,
+                "cache_read": 1024,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 28869,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "NRSTPU1",
+            "title": "NRST上拉电阻阻值异常",
+            "failMessage": "NRST与3V3之间缺少4.7kΩ到47kΩ的合格上拉电阻",
+            "tags": [
+              "reset",
+              "pull-up",
+              "NRST",
+              "3V3"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "NRST",
+                "toNet": "3V3",
+                "min": "4.7kΩ",
+                "max": "47kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 2723,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T2-nrst-cap-value",
+      "model": "qwen3.8-max",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "cf5398a1d91672f30ba871321badead3a0ddc5434f3b8715efea49689139a3b1",
+          "requestBodySha256": "deec9f65b231c79b93a02dbb6033a970f36599e54eadf6a9b00623e34ea6b741",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\n  \"schema\": \"pitfall-vaccine.rule.v1\",\n  \"id\": \"CAND1\",\n  \"title\": \"NRST复位电容缺失或超差\",\n  \"failMessage\": \"NRST与GND之间缺少47nF~220nF的复位电容\",\n  \"tags\": [\"reset\", \"capacitor\", \"NRST\"],\n  \"when\": {\n    \"op\": \"not\",\n    \"of\": {\n      \"op\": \"cap_between_nets\",\n      \"netA\": \"NRST\",\n      \"netB\": \"GND\",\n      \"min\": \"47nF\",\n      \"max\": \"220nF\",\n      \"minCount\": 1\n    }\n  }\n}",
+          "finishReason": "stop",
+          "responseModel": "qwen3.8-max",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1489,
+            "completion_tokens": 850,
+            "total_tokens": 2339,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 672
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.006286,
+              "allowance": 0.025144,
+              "tokens": {
+                "input": 465,
+                "output": 850,
+                "reasoning": 672,
+                "cache_read": 1024,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 21112,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "NRST复位电容缺失或超差",
+            "failMessage": "NRST与GND之间缺少47nF~220nF的复位电容",
+            "tags": [
+              "reset",
+              "capacitor",
+              "NRST"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "cap_between_nets",
+                "netA": "NRST",
+                "netB": "GND",
+                "min": "47nF",
+                "max": "220nF",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 2339,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T3-boot1-pulldown",
+      "model": "qwen3.8-max",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "c8d199214c581eb7adaee4a04b33e619f46d9c0cde8e7605edd4a81b67882f15",
+          "requestBodySha256": "0741d23b54863f3109619c2c276e51a0870d67ed07c349a071df87e99621a889",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\n  \"schema\": \"pitfall-vaccine.rule.v1\",\n  \"id\": \"BOOT1PULLDOWN\",\n  \"title\": \"BOOT1下拉电阻缺失或阻值异常\",\n  \"failMessage\": \"BOOT1 与 GND 之间缺少 1kΩ～100kΩ 范围内的有效下拉电阻\",\n  \"tags\": [\"BOOT1\", \"pull-down\", \"resistor\"],\n  \"when\": {\n    \"op\": \"not\",\n    \"of\": {\n      \"op\": \"pull_resistor\",\n      \"net\": \"BOOT1\",\n      \"toNet\": \"GND\",\n      \"min\": \"1kΩ\",\n      \"max\": \"100kΩ\",\n      \"minCount\": 1\n    }\n  }\n}",
+          "finishReason": "stop",
+          "responseModel": "qwen3.8-max",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1513,
+            "completion_tokens": 1320,
+            "total_tokens": 2833,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1138
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.009154,
+              "allowance": 0.036616,
+              "tokens": {
+                "input": 489,
+                "output": 1320,
+                "reasoning": 1138,
+                "cache_read": 1024,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 32743,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "BOOT1PULLDOWN",
+            "title": "BOOT1下拉电阻缺失或阻值异常",
+            "failMessage": "BOOT1 与 GND 之间缺少 1kΩ～100kΩ 范围内的有效下拉电阻",
+            "tags": [
+              "BOOT1",
+              "pull-down",
+              "resistor"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "BOOT1",
+                "toNet": "GND",
+                "min": "1kΩ",
+                "max": "100kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 2833,
+      "anyModelMismatch": false
+    },
+    {
+      "taskId": "T4-led-current-limit",
+      "model": "qwen3.8-max",
+      "rounds": [
+        {
+          "round": 1,
+          "promptSha256": "b7663a5ed5462ed6ae9b7a114fca9797d4ef13e18332bd20513d23a00d02ebb4",
+          "requestBodySha256": "8b4031ab884d2595f5e9da90e7b8d65f6d351d42592edb431d32d4544af1b7bb",
+          "transportAttempts": 1,
+          "transportError": null,
+          "transportAborted": false,
+          "content": "{\"schema\":\"pitfall-vaccine.rule.v1\",\"id\":\"CAND1\",\"title\":\"3V3到LED_PWR_A限流电阻阻值异常\",\"failMessage\":\"3V3与LED_PWR_A之间缺少100Ω到10kΩ的合格限流电阻\",\"tags\":[\"power\",\"led\",\"resistor\"],\"when\":{\"op\":\"not\",\"of\":{\"op\":\"pull_resistor\",\"net\":\"3V3\",\"toNet\":\"LED_PWR_A\",\"min\":\"100Ω\",\"max\":\"10kΩ\",\"minCount\":1}}}",
+          "finishReason": "stop",
+          "responseModel": "qwen3.8-max",
+          "modelMismatch": false,
+          "usage": {
+            "prompt_tokens": 1528,
+            "completion_tokens": 925,
+            "total_tokens": 2453,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 807
+            },
+            "cost": 0,
+            "opencode": {
+              "billing_source": "go",
+              "list_cost": 0.006814,
+              "allowance": 0.027256,
+              "tokens": {
+                "input": 504,
+                "output": 925,
+                "reasoning": 807,
+                "cache_read": 1024,
+                "cache_write_5m": 0,
+                "cache_write_1h": 0
+              }
+            }
+          },
+          "latencyMs": 22549,
+          "extractedRule": {
+            "schema": "pitfall-vaccine.rule.v1",
+            "id": "CAND1",
+            "title": "3V3到LED_PWR_A限流电阻阻值异常",
+            "failMessage": "3V3与LED_PWR_A之间缺少100Ω到10kΩ的合格限流电阻",
+            "tags": [
+              "power",
+              "led",
+              "resistor"
+            ],
+            "when": {
+              "op": "not",
+              "of": {
+                "op": "pull_resistor",
+                "net": "3V3",
+                "toNet": "LED_PWR_A",
+                "min": "100Ω",
+                "max": "10kΩ",
+                "minCount": 1
+              }
+            }
+          },
+          "extractError": null,
+          "score": {
+            "pass": true,
+            "checks": {
+              "schemaOk": true,
+              "badCaught": true,
+              "healthyClean": true,
+              "negativeClean": true,
+              "probesPass": true
+            },
+            "failures": []
+          },
+          "pass": true
+        }
+      ],
+      "abortedByTransport": false,
+      "oneShotPass": true,
+      "passAtMost3": true,
+      "firstPassRound": 1,
+      "totalTokens": 2453,
+      "anyModelMismatch": false
+    }
+  ],
+  "summaryByModel": {
+    "deepseek-v4.1-flash": {
+      "tasks": 4,
+      "completedTasks": 4,
+      "transportAborted": 0,
+      "oneShotPass": 4,
+      "oneShotRate": 1,
+      "passAtMost3": 4,
+      "passAtMost3Rate": 1,
+      "avgRoundsToOutcome": 1,
+      "totalTokens": 7274,
+      "anyModelMismatch": false
+    },
+    "kimi-k3": {
+      "tasks": 4,
+      "completedTasks": 4,
+      "transportAborted": 0,
+      "oneShotPass": 4,
+      "oneShotRate": 1,
+      "passAtMost3": 4,
+      "passAtMost3Rate": 1,
+      "avgRoundsToOutcome": 1,
+      "totalTokens": 6859,
+      "anyModelMismatch": false
+    },
+    "qwen3.8-max": {
+      "tasks": 4,
+      "completedTasks": 4,
+      "transportAborted": 0,
+      "oneShotPass": 4,
+      "oneShotRate": 1,
+      "passAtMost3": 4,
+      "passAtMost3Rate": 1,
+      "avgRoundsToOutcome": 1,
+      "totalTokens": 10348,
+      "anyModelMismatch": false
+    }
+  }
+}
