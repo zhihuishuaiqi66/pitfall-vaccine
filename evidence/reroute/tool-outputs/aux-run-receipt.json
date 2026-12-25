@@ -1,0 +1,49 @@
+{
+  "runDate": "2026-12-25",
+  "ranOn": "w06 saved reopen snapshot (D:\\pitfall-vaccine\\work\\runs\\w06_*)",
+  "writesToCad": false,
+  "runs": [
+    {
+      "name": "acute_angles.py",
+      "command": "python acute_angles.py <work>/runs/w06 <fresh-out-dir>",
+      "stdout": "angles 0 review 11 unsupported 0",
+      "exitCode": 3,
+      "exitMeaning": "脚本按设计在无 blocking 但 review/unsupported 非零时返回 3（2=blocking，0=全 0）",
+      "summaryFile": "evidence/reroute/tool-outputs/w06-angle-summary.json",
+      "summary": {
+        "traces": 78,
+        "blocking": 0,
+        "review": 11,
+        "by_reason": {
+          "right-angle": 10,
+          "acute-contact": 1
+        },
+        "unsupported": []
+      }
+    },
+    {
+      "name": "fanout_gate.py",
+      "command": "python fanout_gate.py <work>/runs/w06 <work>/runs/w01_job.json <fresh-out-dir>",
+      "stdout": "blocked {'insufficient_gap': 4, 'closer_sample': 9} review 30",
+      "exitCode": 2,
+      "exitMeaning": "脚本按设计在 blocked>0 时返回非零退出码",
+      "resultFile": "evidence/reroute/tool-outputs/w06-fanout-gate.json",
+      "summary": {
+        "blocked": 13,
+        "by_reason": {
+          "insufficient_gap": 4,
+          "closer_sample": 9
+        },
+        "review": 30,
+        "legacyCritical11": "其中 11 个既有换层孔的 ring_gap_mm 位于 0.1989392–0.2022386 mm（0.2mm 阈值临界 ±0.001mm 内）",
+        "newW06GndVias2": "另 2 个是 w06 新增的 C6.2 下方 (25.60066, 13.50086) 与 C5.2 上方 (27.29992, 29.80106) GND 过孔，距焊盘中心 1.0mm 短引线直连，被判 closer_sample，ring_gap_mm 分别为 0.26975 与 0.22022mm",
+        "nativeDrcClearance": "全部 13 个过孔所在网络均通过 EDA 原生 DRC Clearance Error=0 与连接性检查；未放宽阈值洗绿"
+      }
+    }
+  ],
+  "corrections": {
+    "prompt20RightAngleReview": "接入提示词提到“20 个 90° review / 11 个 fanout_gate blocked”。核对证据后：11 条 acute_angles review 属实（10 right-angle + 1 acute-contact，blocking=0）；“20”是 w05 的 90° 折弯数（w06 为 19），不是 review 数；fanout_gate 在 w06 实测为 13 个 blocked（w05 时为 11 个）加 30 条 review。",
+    "nonexistentPathW03Acute": "原 work/reroute-report.md 引用的 runs\\w03_acute\\ 目录在磁盘上不存在。w05 的 11 条 review 原始证据实际位于 work/_evidence/w02-acute-angles.json（列表第 0 项），已提取摘要存入 evidence/reroute/tool-outputs/w05-angle-summary.json；w06 数据为本轮在 w06 快照上实跑生成。",
+    "workScreenshotsOverwritten": "work/_evidence/screenshots/ 下的 PNG 在 w06 补丁后于 2026-12-24 22:50–22:53 被重拍覆盖，当前 7 张均为 w06 板（2560×1600），w05 时代原截图无留存副本；w05 几何与数据以 w05_* 快照和 w05.epro2 为准。"
+  }
+}

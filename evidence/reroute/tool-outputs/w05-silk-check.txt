@@ -1,0 +1,8 @@
+T text-mask 519 96 touching 0 within margin 0
+T shape-mask 135 96 touching 2 within margin 2
+T text-shape 519 135 touching 0 within margin 0
+B artwork 0 openings 6 — mark non-applicable only after checking expected layers
+B text-mask 0 6 not applicable
+B shape-mask 0 6 not applicable
+B text-shape 0 0 not applicable
+

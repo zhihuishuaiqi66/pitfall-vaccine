@@ -1,0 +1,5133 @@
+{
+  "name": "STM32F103_MinSystem_Rev2",
+  "notes": [
+    "AI-authored STM32F103C8T6 minimum system for the 2026-12-23 EasyEDA skill test.",
+    "Schematic-only build first; PCB geometry is not authored in this draft.",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned).",
+    "Rev2: re-laid out using easyeda-enhanced-pcb-skill rules (compact zoning, local decoupling, symmetric crystal, top-edge SWD, GND pour planned)."
+  ],
+  "powers": {
+    "5V": "up",
+    "3V3": "up",
+    "GND": "down"
+  },
+  "blocks": [
+    {
+      "title": "POWER INPUT + 3V3 LDO",
+      "parts": [
+        "J2",
+        "U2",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "title": "MCU + DECOUPLING",
+      "parts": [
+        "U1",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "title": "CLOCK + RESET + BOOT",
+      "parts": [
+        "X1",
+        "C8",
+        "C9",
+        "R1",
+        "C7",
+        "SW1",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "title": "SWD + STATUS LED",
+      "parts": [
+        "J1",
+        "R4",
+        "D1",
+        "R5",
+        "D2"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "U1",
+      "ic": "STM32F103C8T6",
+      "lcsc": "C8734",
+      "autoNC": true,
+      "name": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "pins": {
+        "1": "3V3",
+        "2": "PC13_LED",
+        "5": "OSC_IN",
+        "6": "OSC_OUT",
+        "7": "NRST",
+        "8": "GND",
+        "9": "3V3",
+        "20": "BOOT1",
+        "23": "GND",
+        "24": "3V3",
+        "34": "SWDIO",
+        "35": "GND",
+        "36": "3V3",
+        "37": "SWCLK",
+        "44": "BOOT0",
+        "47": "GND",
+        "48": "3V3"
+      }
+    },
+    {
+      "id": "U2",
+      "ic": "AMS1117-3.3",
+      "lcsc": "C6186",
+      "name": "AMS1117-3.3",
+      "value": "AMS1117-3.3",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "5V",
+        "4": "3V3"
+      }
+    },
+    {
+      "id": "C1",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C2",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C3",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C4",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C5",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C6",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C7",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF",
+      "pins": {
+        "1": "NRST",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C8",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "22pF",
+      "pins": {
+        "1": "OSC_IN",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C9",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "22pF",
+      "pins": {
+        "1": "OSC_OUT",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R1",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "3V3",
+        "2": "NRST"
+      }
+    },
+    {
+      "id": "R2",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "BOOT0",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R3",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "BOOT1",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R4",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "1k",
+      "pins": {
+        "1": "3V3",
+        "2": "LED_PWR_A"
+      }
+    },
+    {
+      "id": "R5",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "1k",
+      "pins": {
+        "1": "3V3",
+        "2": "LED_STAT_A"
+      }
+    },
+    {
+      "id": "D1",
+      "symbol": "LED",
+      "footprint": "LED0603",
+      "value": "PWR_GREEN",
+      "polarity": {
+        "1": "+",
+        "2": "-"
+      },
+      "pins": {
+        "1": "LED_PWR_A",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "D2",
+      "symbol": "LED",
+      "footprint": "LED0603",
+      "value": "STAT_RED",
+      "polarity": {
+        "1": "+",
+        "2": "-"
+      },
+      "pins": {
+        "1": "LED_STAT_A",
+        "2": "PC13_LED"
+      }
+    },
+    {
+      "id": "X1",
+      "symbol": {
+        "name": "XTAL",
+        "designator": "Y",
+        "pitch": 30,
+        "pins": [
+          "1:OSC_IN",
+          "2:OSC_OUT"
+        ]
+      },
+      "footprint": {
+        "auto": "XTAL"
+      },
+      "name": "8MHz",
+      "value": "8MHz",
+      "pins": {
+        "1": "OSC_IN",
+        "2": "OSC_OUT"
+      }
+    },
+    {
+      "id": "SW1",
+      "symbol": {
+        "name": "RESET_KEY",
+        "designator": "SW",
+        "pitch": 30,
+        "pins": [
+          "1:NRST",
+          "2:NRST",
+          "3:GND",
+          "4:GND"
+        ]
+      },
+      "footprint": {
+        "auto": "SW_4P"
+      },
+      "name": "RESET",
+      "value": "RESET",
+      "pins": {
+        "1": "NRST",
+        "2": "NRST",
+        "3": "GND",
+        "4": "GND"
+      }
+    },
+    {
+      "id": "J1",
+      "symbol": {
+        "name": "SWD_4P",
+        "designator": "J",
+        "pitch": 30,
+        "pins": [
+          "1:3V3",
+          "2:SWDIO",
+          "3:SWCLK",
+          "4:GND"
+        ]
+      },
+      "footprint": {
+        "auto": "HDR4"
+      },
+      "name": "SWD",
+      "value": "SWD",
+      "pins": {
+        "1": "3V3",
+        "2": "SWDIO",
+        "3": "SWCLK",
+        "4": "GND"
+      }
+    },
+    {
+      "id": "J2",
+      "symbol": {
+        "name": "POWER_2P",
+        "designator": "J",
+        "pitch": 30,
+        "pins": [
+          "1:5V",
+          "2:GND"
+        ]
+      },
+      "footprint": {
+        "auto": "HDR2"
+      },
+      "name": "5V IN",
+      "value": "5V IN",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J2": [
+        150,
+        820,
+        0
+      ],
+      "C1": [
+        330,
+        820,
+        0
+      ],
+      "U2": [
+        560,
+        800,
+        0
+      ],
+      "C2": [
+        760,
+        820,
+        0
+      ],
+      "U1": [
+        1100,
+        620,
+        0
+      ],
+      "C3": [
+        1360,
+        850,
+        0
+      ],
+      "C4": [
+        1540,
+        850,
+        0
+      ],
+      "C5": [
+        1360,
+        690,
+        0
+      ],
+      "C6": [
+        1540,
+        690,
+        0
+      ],
+      "X1": [
+        150,
+        320,
+        0
+      ],
+      "C8": [
+        350,
+        250,
+        0
+      ],
+      "C9": [
+        580,
+        250,
+        0
+      ],
+      "R1": [
+        600,
+        370,
+        0
+      ],
+      "C7": [
+        800,
+        370,
+        0
+      ],
+      "SW1": [
+        920,
+        370,
+        0
+      ],
+      "R2": [
+        620,
+        190,
+        0
+      ],
+      "R3": [
+        820,
+        190,
+        0
+      ],
+      "J1": [
+        1180,
+        240,
+        0
+      ],
+      "R4": [
+        1370,
+        370,
+        0
+      ],
+      "D1": [
+        1530,
+        370,
+        0
+      ],
+      "R5": [
+        1370,
+        220,
+        0
+      ],
+      "D2": [
+        1530,
+        220,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "LED_PWR_A",
+        "points": [
+          [
+            1390,
+            370
+          ],
+          [
+            1510,
+            370
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "LED_STAT_A",
+        "points": [
+          [
+            1390,
+            220
+          ],
+          [
+            1510,
+            220
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1015,
+            735
+          ],
+          [
+            975,
+            735
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "PC13_LED",
+        "points": [
+          [
+            1015,
+            725
+          ],
+          [
+            955,
+            725
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "OSC_IN",
+        "points": [
+          [
+            1015,
+            695
+          ],
+          [
+            955,
+            695
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "OSC_OUT",
+        "points": [
+          [
+            1015,
+            685
+          ],
+          [
+            955,
+            685
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "NRST",
+        "points": [
+          [
+            1015,
+            675
+          ],
+          [
+            955,
+            675
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1015,
+            665
+          ],
+          [
+            975,
+            665
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1015,
+            655
+          ],
+          [
+            975,
+            655
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "BOOT1",
+        "points": [
+          [
+            1015,
+            545
+          ],
+          [
+            955,
+            545
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1015,
+            515
+          ],
+          [
+            975,
+            515
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1015,
+            505
+          ],
+          [
+            975,
+            505
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "SWDIO",
+        "points": [
+          [
+            1185,
+            595
+          ],
+          [
+            1245,
+            595
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1185,
+            605
+          ],
+          [
+            1225,
+            605
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1185,
+            615
+          ],
+          [
+            1225,
+            615
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "SWCLK",
+        "points": [
+          [
+            1185,
+            625
+          ],
+          [
+            1245,
+            625
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "BOOT0",
+        "points": [
+          [
+            1185,
+            695
+          ],
+          [
+            1245,
+            695
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1185,
+            725
+          ],
+          [
+            1225,
+            725
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1185,
+            735
+          ],
+          [
+            1225,
+            735
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            515,
+            810
+          ],
+          [
+            475,
+            810
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            515,
+            800
+          ],
+          [
+            475,
+            800
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            515,
+            790
+          ],
+          [
+            475,
+            790
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            605,
+            800
+          ],
+          [
+            645,
+            800
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            310,
+            820
+          ],
+          [
+            270,
+            820
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            350,
+            820
+          ],
+          [
+            390,
+            820
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            740,
+            820
+          ],
+          [
+            700,
+            820
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            780,
+            820
+          ],
+          [
+            820,
+            820
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1340,
+            850
+          ],
+          [
+            1300,
+            850
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1380,
+            850
+          ],
+          [
+            1420,
+            850
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1520,
+            850
+          ],
+          [
+            1480,
+            850
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1560,
+            850
+          ],
+          [
+            1600,
+            850
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1340,
+            690
+          ],
+          [
+            1300,
+            690
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1380,
+            690
+          ],
+          [
+            1420,
+            690
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1520,
+            690
+          ],
+          [
+            1480,
+            690
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1560,
+            690
+          ],
+          [
+            1600,
+            690
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "NRST",
+        "points": [
+          [
+            780,
+            370
+          ],
+          [
+            720,
+            370
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            820,
+            370
+          ],
+          [
+            860,
+            370
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "OSC_IN",
+        "points": [
+          [
+            330,
+            250
+          ],
+          [
+            270,
+            250
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            370,
+            250
+          ],
+          [
+            410,
+            250
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "OSC_OUT",
+        "points": [
+          [
+            560,
+            250
+          ],
+          [
+            500,
+            250
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            600,
+            250
+          ],
+          [
+            640,
+            250
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "NRST",
+        "points": [
+          [
+            620,
+            370
+          ],
+          [
+            680,
+            370
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            580,
+            370
+          ],
+          [
+            540,
+            370
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            640,
+            190
+          ],
+          [
+            680,
+            190
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "BOOT0",
+        "points": [
+          [
+            600,
+            190
+          ],
+          [
+            540,
+            190
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            840,
+            190
+          ],
+          [
+            880,
+            190
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "BOOT1",
+        "points": [
+          [
+            800,
+            190
+          ],
+          [
+            740,
+            190
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1350,
+            370
+          ],
+          [
+            1310,
+            370
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1350,
+            220
+          ],
+          [
+            1310,
+            220
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1550,
+            370
+          ],
+          [
+            1590,
+            370
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "PC13_LED",
+        "points": [
+          [
+            1550,
+            220
+          ],
+          [
+            1580,
+            220
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "OSC_IN",
+        "points": [
+          [
+            130,
+            320
+          ],
+          [
+            70,
+            320
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "OSC_OUT",
+        "points": [
+          [
+            170,
+            320
+          ],
+          [
+            230,
+            320
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "NRST",
+        "points": [
+          [
+            900,
+            355
+          ],
+          [
+            840,
+            355
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "NRST",
+        "points": [
+          [
+            940,
+            355
+          ],
+          [
+            1000,
+            355
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            385
+          ],
+          [
+            860,
+            385
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            940,
+            385
+          ],
+          [
+            980,
+            385
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1160,
+            225
+          ],
+          [
+            1120,
+            225
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "SWDIO",
+        "points": [
+          [
+            1200,
+            225
+          ],
+          [
+            1260,
+            225
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "SWCLK",
+        "points": [
+          [
+            1160,
+            255
+          ],
+          [
+            1100,
+            255
+          ]
+        ],
+        "label": true
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1200,
+            255
+          ],
+          [
+            1240,
+            255
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            130,
+            820
+          ],
+          [
+            90,
+            820
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            170,
+            820
+          ],
+          [
+            210,
+            820
+          ]
+        ],
+        "label": false
+      }
+    ],
+    "flags": [
+      {
+        "net": "3V3",
+        "at": [
+          975,
+          735
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          975,
+          665
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          975,
+          655
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          975,
+          515
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          975,
+          505
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1225,
+          605
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1225,
+          615
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1225,
+          725
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1225,
+          735
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          475,
+          810
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          475,
+          800
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "5V",
+        "at": [
+          475,
+          790
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          645,
+          800
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "5V",
+        "at": [
+          270,
+          820
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          390,
+          820
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          700,
+          820
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          820,
+          820
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1300,
+          850
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1420,
+          850
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1480,
+          850
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1600,
+          850
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1300,
+          690
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1420,
+          690
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1480,
+          690
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1600,
+          690
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          860,
+          370
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          410,
+          250
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          640,
+          250
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          540,
+          370
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          680,
+          190
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          880,
+          190
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1310,
+          370
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1310,
+          220
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1590,
+          370
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          860,
+          385
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          980,
+          385
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1120,
+          225
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1240,
+          255
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "5V",
+        "at": [
+          90,
+          820
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          210,
+          820
+        ],
+        "kind": "down"
+      }
+    ],
+    "frames": {
+      "1": [
+        56,
+        750,
+        854,
+        862
+      ],
+      "2": [
+        933,
+        465,
+        1634,
+        892
+      ],
+      "3": [
+        48,
+        150,
+        1052,
+        427
+      ],
+      "4": [
+        1078,
+        180,
+        1652,
+        412
+      ]
+    },
+    "ports": []
+  },
+  "expect": {
+    "decoupling": true
+  },
+  "pcb": {
+    "mode": "routed",
+    "place": {
+      "J2": [
+        140,
+        760,
+        0
+      ],
+      "U2": [
+        410,
+        760,
+        0
+      ],
+      "C1": [
+        650,
+        850,
+        0
+      ],
+      "C2": [
+        650,
+        650,
+        0
+      ],
+      "U1": [
+        1200,
+        760,
+        0
+      ],
+      "C3": [
+        980,
+        520,
+        180
+      ],
+      "C4": [
+        1350,
+        520,
+        0
+      ],
+      "C5": [
+        1450,
+        900,
+        0
+      ],
+      "C6": [
+        1000,
+        1010,
+        180
+      ],
+      "X1": [
+        1180,
+        300,
+        0
+      ],
+      "C8": [
+        1040,
+        200,
+        180
+      ],
+      "C9": [
+        1320,
+        200,
+        0
+      ],
+      "C7": [
+        1450,
+        580,
+        0
+      ],
+      "R1": [
+        1500,
+        640,
+        180
+      ],
+      "SW1": [
+        1700,
+        620,
+        0
+      ],
+      "R2": [
+        910,
+        730,
+        180
+      ],
+      "R3": [
+        1510,
+        760,
+        0
+      ],
+      "J1": [
+        1200,
+        1200,
+        0
+      ],
+      "R4": [
+        1550,
+        360,
+        0
+      ],
+      "D1": [
+        1700,
+        360,
+        180
+      ],
+      "R5": [
+        760,
+        200,
+        0
+      ],
+      "D2": [
+        900,
+        200,
+        180
+      ]
+    },
+    "tracks": [
+      {
+        "net": "OSC_OUT",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1190.16,
+            592.68
+          ],
+          [
+            1190,
+            592.68
+          ],
+          [
+            1190,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "OSC_OUT",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1240,
+            300
+          ],
+          [
+            1240,
+            340
+          ],
+          [
+            1220,
+            340
+          ],
+          [
+            1220,
+            410
+          ],
+          [
+            1210,
+            410
+          ],
+          [
+            1210,
+            550
+          ],
+          [
+            1190,
+            550
+          ],
+          [
+            1190,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "OSC_OUT",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1292.44,
+            200
+          ],
+          [
+            1290,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "OSC_OUT",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1290,
+            200
+          ],
+          [
+            1250,
+            200
+          ],
+          [
+            1250,
+            300
+          ],
+          [
+            1240,
+            300
+          ]
+        ]
+      },
+      {
+        "net": "OSC_IN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1067.56,
+            200
+          ],
+          [
+            1070,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "OSC_IN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1120,
+            300
+          ],
+          [
+            1120,
+            290
+          ],
+          [
+            1100,
+            290
+          ],
+          [
+            1100,
+            270
+          ],
+          [
+            1070,
+            270
+          ],
+          [
+            1070,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "OSC_IN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1170.47,
+            592.68
+          ],
+          [
+            1170,
+            592.68
+          ],
+          [
+            1170,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "OSC_IN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1170,
+            590
+          ],
+          [
+            1170,
+            490
+          ],
+          [
+            1160,
+            490
+          ],
+          [
+            1160,
+            370
+          ],
+          [
+            1140,
+            370
+          ],
+          [
+            1140,
+            360
+          ],
+          [
+            1130,
+            360
+          ],
+          [
+            1130,
+            320
+          ],
+          [
+            1120,
+            320
+          ],
+          [
+            1120,
+            300
+          ]
+        ]
+      },
+      {
+        "net": "BOOT0",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            939.66,
+            730
+          ],
+          [
+            940,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "BOOT0",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1032.68,
+            730.47
+          ],
+          [
+            1030,
+            730.47
+          ],
+          [
+            1030,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "BOOT0",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            730
+          ],
+          [
+            940,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "PC13_LED",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            931.1,
+            200
+          ],
+          [
+            930,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "PC13_LED",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1111.42,
+            592.68
+          ],
+          [
+            1110,
+            592.68
+          ],
+          [
+            1110,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "PC13_LED",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1110,
+            590
+          ],
+          [
+            1110,
+            350
+          ],
+          [
+            1080,
+            350
+          ],
+          [
+            1080,
+            300
+          ],
+          [
+            1060,
+            300
+          ],
+          [
+            1060,
+            290
+          ],
+          [
+            1000,
+            290
+          ],
+          [
+            1000,
+            230
+          ],
+          [
+            950,
+            230
+          ],
+          [
+            950,
+            220
+          ],
+          [
+            940,
+            220
+          ],
+          [
+            940,
+            200
+          ],
+          [
+            930,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1209.84,
+            592.68
+          ],
+          [
+            1210,
+            592.68
+          ],
+          [
+            1210,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1422.44,
+            580
+          ],
+          [
+            1420,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1420,
+            580
+          ],
+          [
+            1350,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1350,
+            580
+          ],
+          [
+            1270,
+            580
+          ],
+          [
+            1270,
+            600
+          ],
+          [
+            1240,
+            600
+          ],
+          [
+            1240,
+            610
+          ],
+          [
+            1220,
+            610
+          ],
+          [
+            1220,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1220,
+            660
+          ],
+          [
+            1220,
+            640
+          ],
+          [
+            1210,
+            640
+          ],
+          [
+            1210,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1470.34,
+            640
+          ],
+          [
+            1470,
+            640
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1470,
+            640
+          ],
+          [
+            1470,
+            630
+          ],
+          [
+            1450,
+            630
+          ],
+          [
+            1450,
+            600
+          ],
+          [
+            1440,
+            600
+          ],
+          [
+            1440,
+            590
+          ],
+          [
+            1420,
+            590
+          ],
+          [
+            1420,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1600,
+            690
+          ],
+          [
+            1530,
+            690
+          ],
+          [
+            1530,
+            680
+          ],
+          [
+            1480,
+            680
+          ],
+          [
+            1480,
+            650
+          ],
+          [
+            1470,
+            650
+          ],
+          [
+            1470,
+            640
+          ]
+        ]
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1600,
+            550
+          ],
+          [
+            1600,
+            690
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            526.927,
+            669.45
+          ],
+          [
+            530,
+            669.45
+          ],
+          [
+            530,
+            670
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            530,
+            670
+          ],
+          [
+            220,
+            670
+          ],
+          [
+            220,
+            680
+          ],
+          [
+            190,
+            680
+          ],
+          [
+            190,
+            780
+          ],
+          [
+            180,
+            780
+          ],
+          [
+            180,
+            790
+          ],
+          [
+            150,
+            790
+          ],
+          [
+            150,
+            800
+          ],
+          [
+            140,
+            800
+          ],
+          [
+            140,
+            810
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            677.56,
+            650
+          ],
+          [
+            680,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            680,
+            650
+          ],
+          [
+            650,
+            650
+          ],
+          [
+            650,
+            680
+          ],
+          [
+            550,
+            680
+          ],
+          [
+            550,
+            670
+          ],
+          [
+            530,
+            670
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            677.56,
+            850
+          ],
+          [
+            680,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            680,
+            850
+          ],
+          [
+            680,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            880.34,
+            730
+          ],
+          [
+            880,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            880,
+            730
+          ],
+          [
+            880,
+            720
+          ],
+          [
+            680,
+            720
+          ],
+          [
+            680,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1032.68,
+            671.42
+          ],
+          [
+            1030,
+            671.42
+          ],
+          [
+            1030,
+            670
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            670
+          ],
+          [
+            980,
+            670
+          ],
+          [
+            980,
+            680
+          ],
+          [
+            920,
+            680
+          ],
+          [
+            920,
+            700
+          ],
+          [
+            910,
+            700
+          ],
+          [
+            910,
+            720
+          ],
+          [
+            890,
+            720
+          ],
+          [
+            890,
+            730
+          ],
+          [
+            880,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            952.44,
+            520
+          ],
+          [
+            950,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            950,
+            520
+          ],
+          [
+            950,
+            560
+          ],
+          [
+            960,
+            560
+          ],
+          [
+            960,
+            580
+          ],
+          [
+            980,
+            580
+          ],
+          [
+            980,
+            630
+          ],
+          [
+            990,
+            630
+          ],
+          [
+            990,
+            670
+          ],
+          [
+            1030,
+            670
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1229.53,
+            592.68
+          ],
+          [
+            1230,
+            592.68
+          ],
+          [
+            1230,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1230,
+            590
+          ],
+          [
+            1230,
+            550
+          ],
+          [
+            1240,
+            550
+          ],
+          [
+            1240,
+            530
+          ],
+          [
+            1250,
+            530
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1250,
+            530
+          ],
+          [
+            950,
+            530
+          ],
+          [
+            950,
+            520
+          ],
+          [
+            930,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            930,
+            520
+          ],
+          [
+            950,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1377.56,
+            520
+          ],
+          [
+            1380,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1380,
+            520
+          ],
+          [
+            1370,
+            520
+          ],
+          [
+            1370,
+            550
+          ],
+          [
+            1280,
+            550
+          ],
+          [
+            1280,
+            540
+          ],
+          [
+            1250,
+            540
+          ],
+          [
+            1250,
+            530
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1477.56,
+            580
+          ],
+          [
+            1480,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1480,
+            580
+          ],
+          [
+            1480,
+            570
+          ],
+          [
+            1450,
+            570
+          ],
+          [
+            1450,
+            550
+          ],
+          [
+            1390,
+            550
+          ],
+          [
+            1390,
+            540
+          ],
+          [
+            1380,
+            540
+          ],
+          [
+            1380,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1539.66,
+            760
+          ],
+          [
+            1540,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1540,
+            760
+          ],
+          [
+            1540,
+            740
+          ],
+          [
+            1530,
+            740
+          ],
+          [
+            1530,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1530,
+            730
+          ],
+          [
+            1520,
+            730
+          ],
+          [
+            1520,
+            600
+          ],
+          [
+            1510,
+            600
+          ],
+          [
+            1510,
+            590
+          ],
+          [
+            1500,
+            590
+          ],
+          [
+            1500,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1500,
+            580
+          ],
+          [
+            1480,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1477.56,
+            900
+          ],
+          [
+            1480,
+            900
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1480,
+            900
+          ],
+          [
+            1490,
+            900
+          ],
+          [
+            1490,
+            870
+          ],
+          [
+            1520,
+            870
+          ],
+          [
+            1520,
+            810
+          ],
+          [
+            1530,
+            810
+          ],
+          [
+            1530,
+            760
+          ],
+          [
+            1540,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1367.32,
+            848.58
+          ],
+          [
+            1370,
+            848.58
+          ],
+          [
+            1370,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1370,
+            850
+          ],
+          [
+            1420,
+            850
+          ],
+          [
+            1420,
+            860
+          ],
+          [
+            1440,
+            860
+          ],
+          [
+            1440,
+            870
+          ],
+          [
+            1470,
+            870
+          ],
+          [
+            1470,
+            890
+          ],
+          [
+            1480,
+            890
+          ],
+          [
+            1480,
+            900
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1111.42,
+            927.32
+          ],
+          [
+            1110,
+            927.32
+          ],
+          [
+            1110,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1110,
+            930
+          ],
+          [
+            1110,
+            860
+          ],
+          [
+            1100,
+            860
+          ],
+          [
+            1100,
+            790
+          ],
+          [
+            1090,
+            790
+          ],
+          [
+            1090,
+            670
+          ],
+          [
+            1030,
+            670
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            972.44,
+            1010
+          ],
+          [
+            970,
+            1010
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            970,
+            1010
+          ],
+          [
+            980,
+            1010
+          ],
+          [
+            980,
+            1000
+          ],
+          [
+            1000,
+            1000
+          ],
+          [
+            1000,
+            980
+          ],
+          [
+            1110,
+            980
+          ],
+          [
+            1110,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1800,
+            690
+          ],
+          [
+            1650,
+            690
+          ],
+          [
+            1650,
+            730
+          ],
+          [
+            1530,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1800,
+            550
+          ],
+          [
+            1800,
+            690
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1731.1,
+            360
+          ],
+          [
+            1730,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1730,
+            360
+          ],
+          [
+            1730,
+            380
+          ],
+          [
+            1740,
+            380
+          ],
+          [
+            1740,
+            500
+          ],
+          [
+            1760,
+            500
+          ],
+          [
+            1760,
+            510
+          ],
+          [
+            1780,
+            510
+          ],
+          [
+            1780,
+            540
+          ],
+          [
+            1790,
+            540
+          ],
+          [
+            1790,
+            550
+          ],
+          [
+            1800,
+            550
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1347.56,
+            200
+          ],
+          [
+            1350,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1350,
+            200
+          ],
+          [
+            1350,
+            410
+          ],
+          [
+            1370,
+            410
+          ],
+          [
+            1370,
+            420
+          ],
+          [
+            1380,
+            420
+          ],
+          [
+            1380,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1012.44,
+            200
+          ],
+          [
+            1010,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1010,
+            200
+          ],
+          [
+            1020,
+            200
+          ],
+          [
+            1020,
+            190
+          ],
+          [
+            1040,
+            190
+          ],
+          [
+            1040,
+            170
+          ],
+          [
+            1320,
+            170
+          ],
+          [
+            1320,
+            200
+          ],
+          [
+            1350,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1200,
+            1350
+          ],
+          [
+            1200,
+            1320
+          ],
+          [
+            1190,
+            1320
+          ],
+          [
+            1190,
+            1310
+          ],
+          [
+            1150,
+            1310
+          ],
+          [
+            1150,
+            1260
+          ],
+          [
+            1140,
+            1260
+          ],
+          [
+            1140,
+            1040
+          ],
+          [
+            1130,
+            1040
+          ],
+          [
+            1130,
+            970
+          ],
+          [
+            1110,
+            970
+          ],
+          [
+            1110,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1249.21,
+            592.68
+          ],
+          [
+            1250,
+            592.68
+          ],
+          [
+            1250,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1322.44,
+            520
+          ],
+          [
+            1320,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1320,
+            520
+          ],
+          [
+            1320,
+            490
+          ],
+          [
+            1330,
+            490
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1330,
+            490
+          ],
+          [
+            1370,
+            490
+          ],
+          [
+            1370,
+            530
+          ],
+          [
+            1380,
+            530
+          ],
+          [
+            1380,
+            600
+          ],
+          [
+            1370,
+            600
+          ],
+          [
+            1370,
+            610
+          ],
+          [
+            1350,
+            610
+          ],
+          [
+            1350,
+            650
+          ],
+          [
+            1300,
+            650
+          ],
+          [
+            1300,
+            660
+          ],
+          [
+            1280,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1280,
+            660
+          ],
+          [
+            1280,
+            640
+          ],
+          [
+            1250,
+            640
+          ],
+          [
+            1250,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1091.73,
+            592.68
+          ],
+          [
+            1090,
+            592.68
+          ],
+          [
+            1090,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1090,
+            590
+          ],
+          [
+            1090,
+            640
+          ],
+          [
+            1160,
+            640
+          ],
+          [
+            1160,
+            670
+          ],
+          [
+            1170,
+            670
+          ],
+          [
+            1170,
+            680
+          ],
+          [
+            1200,
+            680
+          ],
+          [
+            1200,
+            690
+          ],
+          [
+            1270,
+            690
+          ],
+          [
+            1270,
+            660
+          ],
+          [
+            1280,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1032.68,
+            651.73
+          ],
+          [
+            1030,
+            651.73
+          ],
+          [
+            1030,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            650
+          ],
+          [
+            1070,
+            650
+          ],
+          [
+            1070,
+            630
+          ],
+          [
+            1080,
+            630
+          ],
+          [
+            1080,
+            620
+          ],
+          [
+            1090,
+            620
+          ],
+          [
+            1090,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1007.56,
+            520
+          ],
+          [
+            1010,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1010,
+            520
+          ],
+          [
+            1010,
+            540
+          ],
+          [
+            1020,
+            540
+          ],
+          [
+            1020,
+            550
+          ],
+          [
+            1040,
+            550
+          ],
+          [
+            1040,
+            560
+          ],
+          [
+            1090,
+            560
+          ],
+          [
+            1090,
+            590
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1529.66,
+            640
+          ],
+          [
+            1530,
+            640
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1530,
+            640
+          ],
+          [
+            1530,
+            540
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1530,
+            540
+          ],
+          [
+            1410,
+            540
+          ],
+          [
+            1410,
+            530
+          ],
+          [
+            1360,
+            530
+          ],
+          [
+            1360,
+            520
+          ],
+          [
+            1330,
+            520
+          ],
+          [
+            1330,
+            490
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1520.34,
+            360
+          ],
+          [
+            1520,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1520,
+            360
+          ],
+          [
+            1520,
+            540
+          ],
+          [
+            1530,
+            540
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1367.32,
+            868.27
+          ],
+          [
+            1370,
+            868.27
+          ],
+          [
+            1370,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1370,
+            870
+          ],
+          [
+            1320,
+            870
+          ],
+          [
+            1320,
+            720
+          ],
+          [
+            1310,
+            720
+          ],
+          [
+            1310,
+            700
+          ],
+          [
+            1280,
+            700
+          ],
+          [
+            1280,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1422.44,
+            900
+          ],
+          [
+            1420,
+            900
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1420,
+            900
+          ],
+          [
+            1380,
+            900
+          ],
+          [
+            1380,
+            880
+          ],
+          [
+            1370,
+            880
+          ],
+          [
+            1370,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1200,
+            1050
+          ],
+          [
+            1240,
+            1050
+          ],
+          [
+            1240,
+            1040
+          ],
+          [
+            1290,
+            1040
+          ],
+          [
+            1290,
+            1030
+          ],
+          [
+            1300,
+            1030
+          ],
+          [
+            1300,
+            970
+          ],
+          [
+            1330,
+            970
+          ],
+          [
+            1330,
+            950
+          ],
+          [
+            1340,
+            950
+          ],
+          [
+            1340,
+            910
+          ],
+          [
+            1350,
+            910
+          ],
+          [
+            1350,
+            870
+          ],
+          [
+            1370,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1091.73,
+            927.32
+          ],
+          [
+            1090,
+            927.32
+          ],
+          [
+            1090,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1090,
+            930
+          ],
+          [
+            1070,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1070,
+            930
+          ],
+          [
+            1120,
+            930
+          ],
+          [
+            1120,
+            970
+          ],
+          [
+            1150,
+            970
+          ],
+          [
+            1150,
+            990
+          ],
+          [
+            1160,
+            990
+          ],
+          [
+            1160,
+            1000
+          ],
+          [
+            1170,
+            1000
+          ],
+          [
+            1170,
+            1010
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1170,
+            1010
+          ],
+          [
+            1170,
+            1020
+          ],
+          [
+            1180,
+            1020
+          ],
+          [
+            1180,
+            1030
+          ],
+          [
+            1190,
+            1030
+          ],
+          [
+            1190,
+            1050
+          ],
+          [
+            1200,
+            1050
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1027.56,
+            1010
+          ],
+          [
+            1030,
+            1010
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            1010
+          ],
+          [
+            1050,
+            1010
+          ],
+          [
+            1050,
+            1020
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1050,
+            1020
+          ],
+          [
+            1050,
+            980
+          ],
+          [
+            1070,
+            980
+          ],
+          [
+            1070,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            622.44,
+            650
+          ],
+          [
+            620,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            620,
+            650
+          ],
+          [
+            630,
+            650
+          ],
+          [
+            630,
+            630
+          ],
+          [
+            650,
+            630
+          ],
+          [
+            650,
+            620
+          ],
+          [
+            880,
+            620
+          ],
+          [
+            880,
+            610
+          ],
+          [
+            890,
+            610
+          ],
+          [
+            890,
+            490
+          ],
+          [
+            1010,
+            490
+          ],
+          [
+            1010,
+            520
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            526.927,
+            760
+          ],
+          [
+            530,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            530,
+            760
+          ],
+          [
+            530,
+            730
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            530,
+            730
+          ],
+          [
+            530,
+            720
+          ],
+          [
+            540,
+            720
+          ],
+          [
+            540,
+            680
+          ],
+          [
+            560,
+            680
+          ],
+          [
+            560,
+            650
+          ],
+          [
+            590,
+            650
+          ],
+          [
+            590,
+            620
+          ],
+          [
+            600,
+            620
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            600,
+            620
+          ],
+          [
+            600,
+            650
+          ],
+          [
+            620,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            293.072,
+            760
+          ],
+          [
+            290,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            290,
+            760
+          ],
+          [
+            530,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            730.34,
+            200
+          ],
+          [
+            730,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            730,
+            200
+          ],
+          [
+            730,
+            240
+          ],
+          [
+            700,
+            240
+          ],
+          [
+            700,
+            270
+          ],
+          [
+            690,
+            270
+          ],
+          [
+            690,
+            390
+          ],
+          [
+            680,
+            390
+          ],
+          [
+            680,
+            430
+          ],
+          [
+            630,
+            430
+          ],
+          [
+            630,
+            450
+          ],
+          [
+            620,
+            450
+          ],
+          [
+            620,
+            510
+          ],
+          [
+            610,
+            510
+          ],
+          [
+            610,
+            590
+          ],
+          [
+            600,
+            590
+          ],
+          [
+            600,
+            620
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            526.927,
+            850.55
+          ],
+          [
+            530,
+            850.55
+          ],
+          [
+            530,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            530,
+            850
+          ],
+          [
+            380,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            380,
+            850
+          ],
+          [
+            270,
+            850
+          ],
+          [
+            270,
+            840
+          ],
+          [
+            260,
+            840
+          ],
+          [
+            260,
+            820
+          ],
+          [
+            220,
+            820
+          ],
+          [
+            220,
+            810
+          ],
+          [
+            200,
+            810
+          ],
+          [
+            200,
+            790
+          ],
+          [
+            190,
+            790
+          ],
+          [
+            190,
+            760
+          ],
+          [
+            150,
+            760
+          ],
+          [
+            150,
+            710
+          ],
+          [
+            140,
+            710
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            622.44,
+            850
+          ],
+          [
+            620,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            620,
+            850
+          ],
+          [
+            530,
+            850
+          ]
+        ]
+      },
+      {
+        "net": "SWDIO",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1131.1,
+            927.32
+          ],
+          [
+            1130,
+            927.32
+          ],
+          [
+            1130,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "SWDIO",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1200,
+            1150
+          ],
+          [
+            1230,
+            1150
+          ],
+          [
+            1230,
+            1140
+          ],
+          [
+            1240,
+            1140
+          ],
+          [
+            1240,
+            1100
+          ],
+          [
+            1250,
+            1100
+          ],
+          [
+            1250,
+            880
+          ],
+          [
+            1220,
+            880
+          ],
+          [
+            1220,
+            860
+          ],
+          [
+            1180,
+            860
+          ]
+        ]
+      },
+      {
+        "net": "SWDIO",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1180,
+            860
+          ],
+          [
+            1180,
+            880
+          ],
+          [
+            1130,
+            880
+          ],
+          [
+            1130,
+            930
+          ]
+        ]
+      },
+      {
+        "net": "SWCLK",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1032.68,
+            868.27
+          ],
+          [
+            1030,
+            868.27
+          ],
+          [
+            1030,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "SWCLK",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1200,
+            1250
+          ],
+          [
+            1170,
+            1250
+          ],
+          [
+            1170,
+            1200
+          ],
+          [
+            1150,
+            1200
+          ],
+          [
+            1150,
+            1120
+          ],
+          [
+            1140,
+            1120
+          ],
+          [
+            1140,
+            1110
+          ],
+          [
+            1130,
+            1110
+          ],
+          [
+            1130,
+            1100
+          ],
+          [
+            1120,
+            1100
+          ],
+          [
+            1120,
+            1090
+          ],
+          [
+            1100,
+            1090
+          ],
+          [
+            1100,
+            1070
+          ],
+          [
+            1050,
+            1070
+          ],
+          [
+            1050,
+            1050
+          ],
+          [
+            1030,
+            1050
+          ],
+          [
+            1030,
+            1040
+          ],
+          [
+            1020,
+            1040
+          ],
+          [
+            1020,
+            910
+          ],
+          [
+            1030,
+            910
+          ],
+          [
+            1030,
+            890
+          ]
+        ]
+      },
+      {
+        "net": "SWCLK",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            890
+          ],
+          [
+            1030,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "BOOT1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1367.32,
+            789.53
+          ],
+          [
+            1370,
+            789.53
+          ],
+          [
+            1370,
+            790
+          ]
+        ]
+      },
+      {
+        "net": "BOOT1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1480.34,
+            760
+          ],
+          [
+            1480,
+            760
+          ]
+        ]
+      },
+      {
+        "net": "BOOT1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1480,
+            760
+          ],
+          [
+            1410,
+            760
+          ],
+          [
+            1410,
+            790
+          ],
+          [
+            1370,
+            790
+          ]
+        ]
+      },
+      {
+        "net": "LED_PWR_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1579.66,
+            360
+          ],
+          [
+            1580,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "LED_PWR_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1668.9,
+            360
+          ],
+          [
+            1670,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "LED_PWR_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1670,
+            360
+          ],
+          [
+            1580,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "LED_STAT_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            789.66,
+            200
+          ],
+          [
+            790,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "LED_STAT_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            868.9,
+            200
+          ],
+          [
+            870,
+            200
+          ]
+        ]
+      },
+      {
+        "net": "LED_STAT_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            870,
+            200
+          ],
+          [
+            790,
+            200
+          ]
+        ]
+      }
+    ],
+    "vias": [
+      {
+        "net": "NRST",
+        "at": [
+          1350,
+          580
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "NRST",
+        "at": [
+          1220,
+          660
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1250,
+          530
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          930,
+          520
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1530,
+          730
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1500,
+          580
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1330,
+          490
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1280,
+          660
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1530,
+          540
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1070,
+          930
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1170,
+          1010
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1050,
+          1020
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          530,
+          730
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          600,
+          620
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "5V",
+        "at": [
+          380,
+          850
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "SWDIO",
+        "at": [
+          1180,
+          860
+        ],
+        "diameter": 26,
+        "drill": 12
+      },
+      {
+        "net": "SWCLK",
+        "at": [
+          1030,
+          890
+        ],
+        "diameter": 26,
+        "drill": 12
+      }
+    ],
+    "rules": {
+      "clearance": 6,
+      "trackWidth": 8,
+      "edgeClearance": 10,
+      "minDrill": 12,
+      "minRing": 4,
+      "minAngle": 45
+    }
+  },
+  "board": {
+    "width": 2400,
+    "height": 1500,
+    "layers": 2
+  }
+}

@@ -4,3 +4,5 @@ node_modules/
 *.log.tmp
 .DS_Store
 Thumbs.db
+# 本地重排工作目录（保留原始交付物，不入库；正式副本与证据见 fixtures/...-rerouted 与 evidence/reroute）
+work/

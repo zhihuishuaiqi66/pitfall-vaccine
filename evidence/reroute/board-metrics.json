@@ -1,0 +1,296 @@
+{
+  "r00": {
+    "components": 22,
+    "lines": 445,
+    "l1": 352,
+    "l2": 93,
+    "vias": 17,
+    "pours": 0,
+    "fills": 0,
+    "total_len_mm": 368.022911,
+    "non_gnd_len_mm": 226.219461,
+    "gnd_len_mm": 141.80345,
+    "v3_len_mm": 111.772065,
+    "net_len_mm": {
+      "3V3": 111.772065,
+      "5V": 15.902,
+      "BOOT0": 2.374646,
+      "BOOT1": 3.644646,
+      "GND": 141.80345,
+      "LED_PWR_A": 2.322576,
+      "LED_STAT_A": 2.068576,
+      "NRST": 20.208748,
+      "OSC_IN": 12.587986,
+      "OSC_OUT": 12.580112,
+      "PC13_LED": 14.61008,
+      "SWCLK": 14.590014,
+      "SWDIO": 13.558012
+    },
+    "via_nets": {
+      "NRST": 2,
+      "GND": 4,
+      "3V3": 8,
+      "5V": 1,
+      "SWDIO": 1,
+      "SWCLK": 1
+    },
+    "widths_mm": [
+      0.254
+    ],
+    "bends_cluster_0p03mm": {
+      "other_bends": 16,
+      "straight_joins": 16,
+      "90deg_bends": 331,
+      "loose_endpoints": 66,
+      "T_or_multi_junctions": 22
+    },
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798118380839,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    },
+    "rat": [
+      {
+        "items": [],
+        "hasMore": false,
+        "total": 0
+      }
+    ],
+    "bends_cluster_0p03mm_published": {
+      "90deg_bends": 333,
+      "45deg_bends": 0,
+      "other_bends": 11,
+      "straight_joins": 13,
+      "T_or_multi_junctions": 19,
+      "loose_endpoints": 75
+    }
+  },
+  "w05": {
+    "components": 22,
+    "lines": 74,
+    "l1": 60,
+    "l2": 14,
+    "vias": 41,
+    "pours": 2,
+    "fills": 0,
+    "total_len_mm": 252.155881,
+    "non_gnd_len_mm": 247.0336,
+    "gnd_len_mm": 5.122281,
+    "v3_len_mm": 140.509881,
+    "net_len_mm": {
+      "3V3": 140.509881,
+      "5V": 6.330742,
+      "BOOT0": 3.396198,
+      "BOOT1": 3.396201,
+      "GND": 5.122281,
+      "LED_PWR_A": 2.35568,
+      "LED_STAT_A": 8.995618,
+      "NRST": 35.739657,
+      "OSC_IN": 10.966616,
+      "OSC_OUT": 9.326476,
+      "PC13_LED": 2.060638,
+      "SWCLK": 13.063873,
+      "SWDIO": 10.892019
+    },
+    "via_nets": {
+      "3V3": 7,
+      "GND": 34
+    },
+    "widths_mm": [
+      0.254,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.6
+    ],
+    "bends_cluster_0p03mm": {
+      "loose_endpoints": 50,
+      "straight_joins": 4,
+      "90deg_bends": 20,
+      "45deg_bends": 19,
+      "T_or_multi_junctions": 4
+    },
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798122565372,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    },
+    "rat": [
+      {
+        "items": [],
+        "hasMore": false,
+        "total": 0
+      }
+    ]
+  },
+  "w06": {
+    "components": 22,
+    "lines": 78,
+    "l1": 64,
+    "l2": 14,
+    "vias": 43,
+    "pours": 2,
+    "fills": 0,
+    "total_len_mm": 257.284831,
+    "non_gnd_len_mm": 250.162549,
+    "gnd_len_mm": 7.122282,
+    "v3_len_mm": 143.638831,
+    "net_len_mm": {
+      "3V3": 143.638831,
+      "5V": 6.330742,
+      "BOOT0": 3.396198,
+      "BOOT1": 3.396201,
+      "GND": 7.122282,
+      "LED_PWR_A": 2.35568,
+      "LED_STAT_A": 8.995618,
+      "NRST": 35.739657,
+      "OSC_IN": 10.966616,
+      "OSC_OUT": 9.326476,
+      "PC13_LED": 2.060638,
+      "SWCLK": 13.063873,
+      "SWDIO": 10.892019
+    },
+    "via_nets": {
+      "3V3": 7,
+      "GND": 36
+    },
+    "widths_mm": [
+      0.254,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.6
+    ],
+    "bends_cluster_0p03mm": {
+      "loose_endpoints": 53,
+      "straight_joins": 4,
+      "90deg_bends": 19,
+      "45deg_bends": 21,
+      "T_or_multi_junctions": 5
+    },
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798123541659,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    },
+    "rat": [
+      {
+        "items": [],
+        "hasMore": false,
+        "total": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+﻿net,layer,x,y,opening_deg,turn_deg,site,contact,first,second,status,reason,edge_model,tip_x,tip_y,copper_area_on_net
+3V3,1,13.745619,26.6,90.0,90.0,joint,,39022cb71bb9482a,209ad7d86c9246a7,inspect,right-angle,,,,False
+3V3,1,13.745619,26.6,90.0,90.0,joint,,39022cb71bb9482a,684f0465ac07b729,inspect,right-angle,,,,False
+3V3,1,29.084737,28.800001,45.0,135.0,land,C5.1,ab715349339d4a52,abfec90f46487e69,inspect,acute-contact,beyond-segment,,,False
+3V3,2,16.469261,12.61,90.0,90.0,joint,,83d406eef3c07813,97d82546f4980b6d,inspect,right-angle,,,,False
+3V3,2,28.584561,12.61,90.0,90.0,joint,,aecb941faa593667,ac76a7984935b6da,inspect,right-angle,,,,False
+3V3,2,29.631089,24.230579,90.0,90.0,joint,,926705f71adc379f,7f2d49d40ba1fe0d,inspect,right-angle,,,,False
+3V3,2,35.898961,16.25058,90.0,90.0,joint,,17bff107fb91db43,269661aa52e96abe,inspect,right-angle,,,,False
+NRST,1,32.248919,12.8,90.0,90.0,joint,,dbe6a4bf6dc00571,3db2e987e71b7240,inspect,right-angle,,,,False
+NRST,1,39.79896,18.299999,90.0,90.0,joint,,a93ca2ccc66ee94a,44fb89050ec3d8d5,inspect,right-angle,,,,False
+NRST,1,48.4,12.778001,90.0,90.0,joint,,5d0e9c7a8b03596d,43e5f834ae93d376,inspect,right-angle,,,,False
+NRST,1,48.4,18.299999,90.0,90.0,joint,,44fb89050ec3d8d5,5d0e9c7a8b03596d,inspect,right-angle,,,,False

@@ -1,0 +1,36 @@
+{
+  "auditDate": "2026-12-25",
+  "gitHeadBeforeIntegration": "18b2fbed4a93b91bf1f4e8e84377bd7605f1f977",
+  "gitStatusBeforeIntegration": "?? work/ only (verified)",
+  "w05Epro2Sha256": "c4afcf51dc002276a002b6adf1d822c715d7d522c7af152a371160bccc88522e",
+  "w06Epro2Sha256": "cbb190d0bd36b169c3990e128916229e50255bbaa84b1b2d2b16eec27c5119c6",
+  "w05Epro2MatchesExpectedC4AFCF51": true,
+  "w06Epro2MatchesIdentityJson": true,
+  "fixtureCopiedByteIdenticalToWorkProject": true,
+  "workOriginalFilesModifiedByIntegration": false,
+  "schematicUnchangedCheck": {
+    "note": "新 fixture 与旧 fixture 的原理图文件哈希对比（重排版未改原理图）",
+    "P1.esch2": true,
+    "Schematic1.ecfg": true,
+    "Schematic1.evar": true
+  },
+  "drcJsLocalPatch": {
+    "file": "vendor/easyeda-eprj3-skill/drc.js",
+    "upstreamVersion": "v2.2.13 (MIT, commit 93c2598e19ca433f833a32ad727aaaf3543c37ac)",
+    "patchedSha256": "f2ccac8a00215aa1e7869d9194708e8798848e7e198e2d3ac9cf49271c5895e8",
+    "reason": "过滤 EDA 保存文件中 <head>||| 形式的空 body 删除墓碑 LINE/VIA（旧 r00 fixture 墓碑数为 0），消除 450 假走线 + 17 假过孔导致的伪 D003 与 V001 误报",
+    "zeroRegressionVerified": "补丁后 npm test (40+10+12=62) 退出码 0、node bin/vaccine.mjs test 6/6 退出码 0、verify-evidence --include-archive 退出码 0",
+    "connectedUnchanged": true,
+    "buildCasesZeroRegressionVerified": "node scripts/build-cases.mjs 退出码 0，git status --short cases/ 为空（cases/ 零改动）"
+  },
+  "offlineD004FalsePositives": {
+    "notClaimedSixOfSixOfflinePass": true,
+    "causes": [
+      "NRST R1.2：走线 L1 (1566.8882,503.937)->(1566.8882,720.4724) 从焊盘正中穿过，drc.js 原 connected() 只检查线段两端点是否在 padRect 内，漏判线段穿盘",
+      "3V3：L2 走线 (648.3961,1133.8583)->(648.3961,774.4256) 与 (648.3976,1133.8583)->(1153.937,1133.8583) 拐角处中心线因 mil 序列化差 0.0015 mil (约 38 nm)，线宽 15.748 mil 铜皮重叠 >99.99%，原 connected() 用 segsIntersect 判中心线不相交而漏连"
+    ],
+    "connectedPatchNotAppliedReason": "试验将 connected() 改为铜皮重叠后，scripts/build-cases.mjs 断言 case01 D004 文本失败（旧病例 01 坏板 3V3 从原发布 11 组变为 9 组），会改变病例快照与模型证据哈希，故回退 connected()，仅保留墓碑过滤",
+    "independentCopperOverlapUnionFind": "verify-reroute.mjs 在原生 .epcb2 全部 96 焊盘上独立复算：13/13 个多焊盘网络均为 1 个铜连通组（GND 21 pads 含 POUR 平面）",
+    "singleDocVacuousPassNote": "evidence/reroute/snapshot/w06_src.txt 只有主 PCB 文档、无 FOOTPRINT 子文档，drc.js pcbGeometry 解析出其 pads=0，对单文档 runDrc 得到的 0 error 属于空集通过，不作为连通证据"
+  }
+}

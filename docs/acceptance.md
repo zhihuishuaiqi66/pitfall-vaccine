@@ -229,7 +229,7 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
 |---|---|
 | 「20 个 90° review」 | 混淆了两个指标：`20` 是 `w05` 的 90° 折弯数（`w06` 为 **19**，45° 为 **21**）；`acute_angles.py` 在 `w06` 的 `review` 实为 **11**（10 `right-angle` + 1 `acute-contact`，`blocking=0`） |
 | `w06` `fanout_gate` blocked=11 | `11` 是 `w05` 的数字；在 `w06` 保存重开快照上实跑（`ring_gap_mm=0.2`）为 **`blocked=13`（4 `insufficient_gap` + 9 `closer_sample`）+ `review=30`**：11 个既有孔卡在 `0.19894–0.20224mm` 临界，另 2 个为 `w06` 新增 GND 引线孔 `closer_sample`（gap 0.26975 / 0.22022mm），原生 Clearance Error 均为 0 |
-| 报告引用 `runs\w03_acute\` | 磁盘不存在该目录；`w05` 的 acute 原始结果实际保存在 `work/_evidence/w02-acute-angles.json` 第 0 项（提取摘要入库为 `evidence/reroute/aux/w05-angle-summary.json`） |
+| 报告引用 `runs\w03_acute\` | 磁盘不存在该目录；`w05` 的 acute 原始结果实际保存在 `work/_evidence/w02-acute-angles.json` 第 0 项（提取摘要入库为 `evidence/reroute/tool-outputs/w05-angle-summary.json`） |
 
 ### 6.4 离线 `drc.js` 墓碑 bug 修复与保留边界（不改旧病例哈希）
 
@@ -240,7 +240,7 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
 
 ### 6.5 辅助脚本在 `w06` 保存重开快照上的真实输出
 
-使用 `easyeda-enhanced-pcb-skill` 自带脚本离线跑 `w06`（不连 EDA、不写仓库工程；配置取 `work/runs/w01_job.json` 的 `fanout` 参数），原始输出入库于 `evidence/reroute/aux/` 与回执 `aux-run-receipt.json`：
+使用 `easyeda-enhanced-pcb-skill` 自带脚本离线跑 `w06`（不连 EDA、不写仓库工程；配置取 `work/runs/w01_job.json` 的 `fanout` 参数），原始输出入库于 `evidence/reroute/tool-outputs/` 与回执 `aux-run-receipt.json`：
 
 - `acute_angles.py`：stdout 末行 `angles 0 review 11 unsupported 0`，**退出码 `3`**（脚本设计：blocking>0 返回 2；blocking=0 但 review>0 返回 3）。JSON 汇总 `traces=78, blocking=0, review=11, unsupported=0`。
 - `fanout_gate.py`：stdout 首行 `blocked {'insufficient_gap': 4, 'closer_sample': 9} review 30`，**退出码 `2`**（JSON 顶层即 gate 对象，非包在 `gate` 键下），`blocked=13, review=30`。两项均未修改阈值凑零，且全部相关位置通过 EDA 原生 Clearance DRC。

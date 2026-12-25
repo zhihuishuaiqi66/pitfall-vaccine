@@ -1,0 +1,76 @@
+{
+  "schema": "pitfall-vaccine.rerouted-fixture-provenance.v1",
+  "name": "STM32F103_MinSystem_Rev2 rerouted (w06 final)",
+  "integratedAt": "2026-12-25",
+  "boardWorkDate": "2026-12-24",
+  "role": "独立重排版成果 fixture；不是 cases/ 6 个病例的哈希基线，不进入 expectedFailIds 病例协议",
+  "eda": {
+    "version": "4.1.128",
+    "client": "嘉立创EDA专业版桌面客户端（半离线）"
+  },
+  "identity": {
+    "projectUuid": "442d8ba669c332d3770ba1fcd65be250739330c8aef52f0b94aa57721fe59194",
+    "pcbName": "PCB1",
+    "pcbUuid": "99d76bc1064b33be",
+    "boardName": "Board1"
+  },
+  "versions": {
+    "baselineOriginal": "r00 (旧 fixture fixtures/stm32f103-rev2，445 走线/17 过孔/0 POUR)",
+    "intermediateMilestone": "w05 (74 走线/41 过孔/2 实心 POUR/总长 252.155881mm)",
+    "finalIntegrated": "w06 (78 走线/43 过孔/2 实心 POUR/总长 257.284831mm；在 w05 上为回应 3V3 去耦支路批评增补 4 段短线与 2 颗 GND 过孔)"
+  },
+  "fileSources": {
+    "project/": "从工作副本 work/stm32f103-rev2-reroute/project/ 逐字节原样复制（未手工拼接或修改 .epcb2/.esch2）",
+    "design.json": "原样复制自 fixtures/stm32f103-rev2/design.json（SHA 相同），仅供仓库离线 snapshot/DRC 读取 pcb.rules；其历史 place 字段不被 lib/snapshot.mjs 使用"
+  },
+  "copperAndPrimitives": {
+    "lines": 78,
+    "linesL1": 64,
+    "linesL2": 14,
+    "vias": 43,
+    "pours": 2,
+    "fills": 0,
+    "components": 22,
+    "pourNames": [
+      "GND_TOP_SOLID",
+      "GND_BOT_SOLID"
+    ],
+    "pourFillMethod": "solid",
+    "noteOnTombstones": "磁盘原生 PCB1.epcb2 主 PCB 段另含 EDA 迭代删除留下的 450 条空 body LINE 墓碑记录（<head>|||）和 17 个空 body VIA 墓碑；活跃实体图元不含它们"
+  },
+  "nativeReopenEvidence": {
+    "snapshotPrefix": "evidence/reroute/snapshot/w06_*",
+    "backup": "evidence/reroute/backups/w06.epro2",
+    "backupSha256": "cbb190d0bd36b169c3990e128916229e50255bbaa84b1b2d2b16eec27c5119c6",
+    "drc": "state=passed, totalCount=0 (8 groups all 0), 见 evidence/reroute/snapshot/w06_drc.json",
+    "ratlines": "total=0, 见 evidence/reroute/snapshot/w06_rat.json",
+    "stampShaVerified": true
+  },
+  "verificationBoundary": {
+    "edaLiveReverifiedAtIntegration": false,
+    "liveSessionError": "invoke / session call 返回 rc=3 SESSION_NOT_FOUND（旧会话已失效）；本次接入核对的是作者保存并关闭重开后采集的回读快照与原生 DRC/飞线文件，未在实时 EDA 会话中重新打开验证",
+    "offlineVaccineCheck": "经 drc.js 空 body 墓碑过滤补丁后，对原生磁盘工程 captureSnapshot 实测：pads=96, tracks=78, vias=43, pours=2；离线 vendored DRC 报 2 error (均为 D004: 3V3 16p/2组, NRST 5p/2组) / 0 warning；6 支护栏离线判卷 V001 FAIL、V002-V006 PASS。2 条 D004 已证明为离线中心线连接模型过窄的假阳性（详见 offlineD004Boundary），未洗成 6/6 PASS，不进入 cases/ 协议。",
+    "schematicAndBom": "原理图、封装、器件、板框、DRC 规则未改；原生 BOM 导出 Value 字段为空，离线护栏的阻容值来自 .esch2 符号 Name/料号解码（见 lib/snapshot.mjs valueSource）",
+    "workOriginalsKept": "D:\\pitfall-vaccine\\work\\ 原始交付物未删除、未移动、未改写；通过 .gitignore 忽略 work/ 保持未跟踪",
+    "offlineD004Boundary": {
+      "notClaimedSixOfSixOfflinePass": true,
+      "causes": [
+        "NRST R1.2：走线 L1 (1566.8882,503.937)->(1566.8882,720.4724) 从焊盘正中穿过，drc.js 原 connected() 只检查线段两端点是否在 padRect 内，漏判线段穿盘",
+        "3V3：L2 走线 (648.3961,1133.8583)->(648.3961,774.4256) 与 (648.3976,1133.8583)->(1153.937,1133.8583) 拐角处中心线因 mil 序列化差 0.0015 mil (约 38 nm)，线宽 15.748 mil 铜皮重叠 >99.99%，原 connected() 用 segsIntersect 判中心线不相交而漏连"
+      ],
+      "connectedPatchNotAppliedReason": "试验将 connected() 改为铜皮重叠后，scripts/build-cases.mjs 断言 case01 D004 文本失败（旧病例 01 坏板 3V3 从原发布 11 组变为 9 组），会改变病例快照与模型证据哈希，故回退 connected()，仅保留墓碑过滤",
+      "independentCopperOverlapUnionFind": "verify-reroute.mjs 在原生 .epcb2 全部 96 焊盘上独立复算：13/13 个多焊盘网络均为 1 个铜连通组（GND 21 pads 含 POUR 平面）",
+      "singleDocVacuousPassNote": "evidence/reroute/snapshot/w06_src.txt 只有主 PCB 文档、无 FOOTPRINT 子文档，drc.js pcbGeometry 解析出其 pads=0，对单文档 runDrc 得到的 0 error 属于空集通过，不作为连通证据"
+    }
+  },
+  "oldFixtureBaselineSha256": {
+    "fixtures/stm32f103-rev2/build.log": "2f3755788901d9043a738e81a594c439790e07945c64070c44587ecde27fa13c",
+    "fixtures/stm32f103-rev2/design.json": "d4ae626a71c377e4715b476205ba23b0f8f83d49597ad78b588c790f469bb1d9",
+    "fixtures/stm32f103-rev2/incident-2026-12-23-1914.md": "f31d9eecf56715ed49ea193c9e363bc5ecde82215c8f521eb3f6d66d19f76f70",
+    "fixtures/stm32f103-rev2/project/STM32F103_MinSystem_Rev2.eprj3": "d98b3d59435244d20699f3c89e38695435bc87c681a86da8ef7bf7fbcf536c12",
+    "fixtures/stm32f103-rev2/project/pcb/PCB1.epcb2": "fe0cbfc8d199a11c8c6c2dc1206d3881db2900892892d4d756cf11f9d2ef6f0f",
+    "fixtures/stm32f103-rev2/project/sch/Schematic1/P1.esch2": "d2844b726ea33834a491c8191b80a927836265fb214b212a280ccf39ba754f79",
+    "fixtures/stm32f103-rev2/project/sch/Schematic1/Schematic1.ecfg": "d67a809dfc878bf4b517b37bf5bcc5cf236ec7c94ef0367d911c30279794f894",
+    "fixtures/stm32f103-rev2/project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
