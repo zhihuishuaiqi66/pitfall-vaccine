@@ -4,6 +4,7 @@
 
 > **#嘉立创EDA AI生态热身赛** ｜ AI Agent 赛道
 > 当前状态：**公开 GitHub 仓库已上线，Node 22/24 CI 全绿，证据可离线复核；演示视频尚待录制（见文末提交前清单）。**
+> 快速阅读：[PROJECT_SUMMARY.md](PROJECT_SUMMARY.md)（一页项目说明） · [HANDOFF.md](HANDOFF.md)（交接与恢复）
 
 一句话：**把一次真实翻车的现象、日志和 `.eprj3` 工程事实，复盘成一条能跑的护栏；每条护栏必须通过「坏板精确命中、修好板全过」双测，才准入库。**
 
@@ -300,6 +301,8 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 ## 仓库地图
 
 ```text
+PROJECT_SUMMARY.md              一页项目说明：对象、成果、不能夸大与仍待办
+HANDOFF.md                      交接文档：硬约束、路径地图、已验证基线、故障恢复
 bin/vaccine.mjs                  CLI：snapshot / check / test / list / case / report / verify-evidence
 lib/snapshot.mjs                 .eprj3 → 快照（NO_CONNECT、BOM 与料号解码、pourDetails、哈希）
 lib/rule-dsl.mjs                 声明式 JSON 规则引擎（严格 schema、单位解析、中文描述生成）
