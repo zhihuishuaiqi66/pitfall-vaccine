@@ -1,7 +1,9 @@
 # 踩坑疫苗（pitfall-vaccine）· 把 AI 画板的翻车教训变成可执行护栏
 
+[![CI](https://github.com/zhihuishuaiqi66/pitfall-vaccine/actions/workflows/ci.yml/badge.svg)](https://github.com/zhihuishuaiqi66/pitfall-vaccine/actions/workflows/ci.yml) · [公开仓库](https://github.com/zhihuishuaiqi66/pitfall-vaccine)
+
 > **#嘉立创EDA AI生态热身赛** ｜ AI Agent 赛道
-> 当前状态：**本地完整可跑、证据可离线复核；尚未上传公开 GitHub、尚未录演示视频（见文末提交前清单）。**
+> 当前状态：**公开 GitHub 仓库已上线，Node 22/24 CI 全绿，证据可离线复核；演示视频尚待录制（见文末提交前清单）。**
 
 一句话：**把一次真实翻车的现象、日志和 `.eprj3` 工程事实，复盘成一条能跑的护栏；每条护栏必须通过「坏板精确命中、修好板全过」双测，才准入库。**
 
@@ -26,7 +28,7 @@
 ## 30 秒跑起来（零 npm 第三方依赖，Node.js ≥ 20）
 
 ```bash
-git clone <上传 GitHub 后填入公开仓库地址>   # 待补：当前仓库尚未上传远端
+git clone https://github.com/zhihuishuaiqi66/pitfall-vaccine.git
 cd pitfall-vaccine
 npm test                                    # 40/40 + 10/10 + 12/12 = 62 项离线单测/mock（不调模型）
 node bin/vaccine.mjs test                   # 6/6 个病例通过「坏 FAIL → 修复 PASS」协议
@@ -264,10 +266,10 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 | G3 | ≥3 个可运行案例，坏 FAIL→修复 PASS | `node bin/vaccine.mjs test` **6/6** 通过；`expectedFailIds` 精确匹配；`verify-evidence` 离线复核通过 | ✅ 完成（6 个） |
 | G4 | 同版本、同案例至少 1 家模型实测 | 同 `review-v2.md`（sha256 `03f6d9e9…`）+ 同 7 快照哈希 + 同 6 护栏哈希实测 3 家：DeepSeek **6/7**、Kimi **7/7**、Qwen **7/7**；满足 ≥1 家实测要求 | ✅ 完成 |
 | G5 | 判卷确定性、异常隔离、误报控制 | 判卷纯函数零网络；护栏异常 `ERROR` 退出码 2 不计 `failIds`；62 项单测/mock 全过 | ✅ 完成 |
-| G6 | 可复现、跨机、字节确定性 | `.gitattributes` `* -text`；`autocrlf=true/false` 干净克隆在 Node v22.23.2 与 v24.19.0 下全过，重建病例和 HTML 报告后 `git status` 0 差异；有 `.github/workflows/ci.yml`（推送 GitHub 后生效） | ✅ 本地实测通过 |
+| G6 | 可复现、跨机、字节确定性 | `.gitattributes` `* -text`；`autocrlf=true/false` 干净克隆在 Node v22.23.2 与 v24.19.0 下全过，重建病例和 HTML 报告后 `git status` 0 差异；GitHub Actions 已上线，Node 22/24 两档 CI 全绿（含重排版核验） | ✅ 完成 |
 | G7 | 中文 README + 目标验收表 | 本 README + 本表 + [`docs/acceptance.md`](docs/acceptance.md)（含命令原始输出与退出码） | ✅ 完成 |
 | G8 | 诚实标注派生快照、不夸大模型能力 | `fixture.kind` 徽章、README 数据来源节、报告顶部声明、跨板 raw/in-domain 双列、DeepSeek 6/7 如实保留 | ✅ 完成 |
-| G9 | 公开 GitHub 仓库 + 连续真实 commit | 本地已有连续主题 commit（未 rebase 改写历史、未一次性打包传成品）；**公开 GitHub 仓库尚未创建/推送** | 🟡 **提交前必须补** |
+| G9 | 公开 GitHub 仓库 + 连续真实 commit | 已上线公开仓库 [zhihuishuaiqi66/pitfall-vaccine](https://github.com/zhihuishuaiqi66/pitfall-vaccine)；连续主题 commit 已推送，Node 22/24 CI 全绿；推送前仅将提交邮箱换为 GitHub noreply，未改文件内容和主题顺序 | ✅ 完成 |
 | G10 | 演示视频 | 已写好满足官方 7 项要素的分镜脚本 [`docs/video-script.md`](docs/video-script.md)；**视频尚未录制** | 🟡 **提交前必须补** |
 
 官方赛事规则链接：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明文章](https://oshwhub.com/article/article_lmhssouw)（截止日期 2027-02-12；参赛作品需带话题 `#嘉立创EDA AI生态热身赛`）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。请提交前自行核对立项审核通过时间与报名要求。
@@ -285,7 +287,7 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 7. **Flow B 实验规模**：每档 4 个任务、样本少；Level-2 提供健康参考 BOM 且单变量注入；多轮修正依赖离线测试反馈，不等于开箱即全自动运维 Agent。
 8. **跨板证据可移植性**：仓库已提交 4 块板的聚合报告与哈希供离线阅读；在其他电脑重跑 `node scripts/cross-board-eval.mjs` 时，若本机没有那 3 块私有板，只会测仓库自带基准板（原始 4 板证据已提交存档）。
 9. **AI Agent 赛道定位说明**：本项目的 Agent 属性体现在「宿主 Agent 读快照/故障复盘 → 提议 JSON DSL 或 `.mjs` 规则（`SKILL.md` 流程 B）→ 确定性双测与扰动/探针准入 → 入库接种」工作流，以及 Flow B 可复现的模型规则生成与自纠实验；而不是聊天框里裸模型直接给板子打 PASS/FAIL。这一点在提交材料中已如实降调说明。
-10. **待办赛事材料**：公开 GitHub 仓库（含推送后确认 GitHub Actions CI 跑通）、录制并上传演示视频、把仓库地址和视频链接回填本 README 与报名表。若要领官方的分享/点赞奖励，发布作品截止 **2027-01-15**（早于主赛 2027-02-12）；需在该日前公开并提交发布链接，具体以官方活动页为准。
+10. **待办赛事材料**：公开 GitHub 仓库已上线且 Node 22/24 CI 跑通；尚需录制并上传演示视频、把视频链接回填本 README 与报名表。若要领官方的分享/点赞奖励，发布作品截止 **2027-01-15**（早于主赛 2027-02-12）；需在该日前公开并提交发布链接，具体以官方活动页为准。
 
 ## 作品差异化（相对常见公开检查类项目）
 
