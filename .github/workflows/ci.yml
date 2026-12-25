@@ -38,3 +38,6 @@ jobs:
 
       - name: Cross-board harness smoke (repo fixture only, read-only)
         run: node scripts/cross-board-eval.mjs
+
+      - name: Reroute independent verification (offline evidence)
+        run: npm run verify-reroute
