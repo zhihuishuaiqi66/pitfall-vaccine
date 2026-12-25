@@ -167,7 +167,12 @@ function pcbGeometry(file) {
     return pts.length >= 3 ? pts : null;
   };
   for (const r of recs) {
-    if (r.type === 'LINE' && r.body) {
+    // EDA keeps empty-body tombstone records ("<head>|||") for deleted tracks/vias
+    // in .epcb2 after iterative edits. In JS {} is truthy, so r.body alone counted
+    // tombstones as real tracks (startX undefined) and broke connectivity. Local
+    // patch on v2.2.13: require real coordinate fields.
+    if (r.type === 'LINE' && r.body && r.body.startX !== undefined && r.body.startY !== undefined
+        && r.body.endX !== undefined && r.body.endY !== undefined) {
       tracks.push({
         net: r.body.netName || '',
         layer: r.body.layerId,
@@ -175,7 +180,7 @@ function pcbGeometry(file) {
         x2: r.body.endX, y2: r.body.endY,
         width: r.body.width || 10
       });
-    } else if (r.type === 'VIA' && r.body) {
+    } else if (r.type === 'VIA' && r.body && (r.body.centerX !== undefined || r.body.x !== undefined)) {
       // The PCB format spells vias centerX/centerY/viaDiameter/holeDiameter;
       // accept x/y/width/hole too (older/plan shapes).
       vias.push({
