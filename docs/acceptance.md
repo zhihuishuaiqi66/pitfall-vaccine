@@ -122,7 +122,7 @@ git -c core.autocrlf=false clone --no-local D:\pitfall-vaccine <临时目录B>
 
 `.gitattributes` 为 `* -text`，`git check-attr text` 对设计文件返回 `text: unset`，Git 不改写换行。所有临时克隆目录与外部日志均已删除。另单独验证 `npm run report`（CLI 自动匹配病例默认标题与 `fixedPath`）与 `build-reports.mjs` 对 `docs/reports/case-01.html` 输出字节完全一致（`git diff --exit-code` 为 0）。
 
-CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`、`vaccine test`、`verify-evidence --include-archive`、`build-cases` 后 `git diff --exit-code -- cases/`、跨板脚本在无外部板环境 smoke）。**因仓库尚未上传 GitHub，GitHub Actions 实际运行记录尚未产生，此处不冒充 CI 已在线通过。**
+CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`、`vaccine test`、`verify-evidence --include-archive`、`build-cases` 后 `git diff --exit-code -- cases/`、跨板脚本在无外部板环境 smoke；2026-12-25 已增加 `npm run verify-reroute`）。最初本地记录时仓库尚未上传；公开 GitHub 仓库上线后 **Node 22.x / 24.x 两档均已真实跑绿**，见仓库 Actions 页面与 2026-12-25 的运行记录。
 
 ---
 
@@ -180,7 +180,7 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
   ```text
   {"ok":true,"value":{"endpoint":"JLCEDAPro505af9f5","connected":false,"bridgeVersion":null,"versionMatch":null,"resultChannel":null},"logs":[],"durationMs":88}
   ```
-- 未验证 / 未做：公开 GitHub 推送与线上 CI、演示视频录制与上传、`lceda-pro invoke` 实时采集、EDA GUI 真铺铜、实物上电/SPICE/EMC 验证、多板（多 PCB）工程 DRC 实测。
+- 未验证 / 未做（截至最初记录）：演示视频录制与上传、`lceda-pro invoke` 实时采集、EDA GUI 真铺铜、实物上电/SPICE/EMC 验证、多板（多 PCB）工程 DRC 实测。**公开 GitHub 与线上 CI 已于 2026-12-25 后补完成，见第六节。**
 
 ## 五、官方直播回放（2026-12-24）补充核对
 
@@ -199,7 +199,7 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
   “作品发布截止” **2027-01-15**（更早，只影响分享/点赞奖励）。发布视频/图文须 ≥60 秒、
   含实际操作过程与最终效果、非纯宣传素材拼接、加 `#嘉立创EDA AI生态热身赛`、公开可访问；
   [video-script.md](video-script.md) 已按此补充录制清单。
-- **仍未完成（不变）**：公开 GitHub、录演示视频、提交作品/视频链接。若领取分享/点赞奖励，需在
+- **仍未完成**：录演示视频、提交作品/视频链接；公开 GitHub 仓库已上线且 CI 跑通。若领取分享/点赞奖励，需在
   2027-01-15 前在抖音/B站/小红书/微信发布并按活动页提交链接；最终规则以官方页面为准。
 
 ---
@@ -294,4 +294,4 @@ cases rebuilt in <系统临时目录>
 - 原生 BOM 的 `Value` 字段在原工程中即为空，离线快照阻容值来自 `.esch2` 符号名称/料号解析，因此未把 BOM Value 规则强加于新板病例化。
 - 写入方式为「人工规划坐标 + 原生 API 写入」，非鼠标 GUI 手拉；`w01` 初次批量 `write_plan` 因 mil 量化容差（`0.001–0.0023mm` 超出默认 `tol=0.002mm`）与共线合并丢段返回 `REWORK`，后续靠原生增量补线收敛，未重跑全流程 `write_plan` 取得 `verify_readback=MATCH`。
 - 欧氏直线距离等「不好看」指标一并披露（5 个供电脚到最近电容焊盘直线距离平均 `3.352mm` 大于旧原板 `2.624mm`）。
-- **本仓库仍未上传公开 GitHub、未录演示视频、6 病例链路仍未做 `lceda-pro invoke` 实时采集**（见 README 目标验收表 G9/G10 与已知限制）。
+- **公开 GitHub 仓库与线上 CI 已上线；仍未录演示视频，6 病例链路仍未做 `lceda-pro invoke` 实时采集**（见 README 目标验收表 G10 与已知限制）。
