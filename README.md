@@ -57,15 +57,61 @@ node scripts/cross-board-eval.mjs                   # 只读扫描本机 LCEDA-P
 npm run model-eval                                  # 真实调模型：3 家 × 7 用例（OpenAI 兼容端点，环境变量见下）
 npm run agent-synth                                 # Flow B Level-1 规则合成实验
 npm run agent-synth:evidence                        # Flow B Level-2 盲证据反推实验
+npm run verify-reroute                              # 独立重排版（新板 w06）离线只读核验：证据哈希、原生 DRC 回执、铜皮连通与截图链接
 ```
 
 真实调模型的端点配置（只从环境变量读，Key 绝不入库）：默认 `http://127.0.0.1:8790/v1/chat/completions`（可用 `PITFALL_EVAL_ENDPOINT` 覆盖，Key 用 `PITFALL_EVAL_API_KEY`，默认本机桥占位值 `local-bridge`）。
 
 ---
 
+## 最新重排版（独立）· 78 走线 / 43 过孔 / 双层实心 GND 铺铜（`w06`）
+
+![最新重排版 w06 嘉立创EDA客户端整板真实截图](docs/assets/reroute/01-client-default-full-board.png)
+
+上图是嘉立创EDA 专业版 **V4.1.128** 桌面客户端在 `w06` 状态下的**真实窗口截图**（`2560×1600`），不是渲染示意图。更多视角：
+[L1 顶层铜单层](docs/assets/reroute/02-client-L1-top-copper.png) ·
+[L2 底层铜单层](docs/assets/reroute/03-client-L2-bottom-copper.png) ·
+[晶振与去耦特写](docs/assets/reroute/04-client-closeup-crystal.png) ·
+[电源模块特写](docs/assets/reroute/05-client-closeup-power.png) ·
+[SWD 局部特写](docs/assets/reroute/06-client-closeup-swd.png) ·
+[复位与 BOOT 局部特写](docs/assets/reroute/07-client-closeup-reset-boot.png)。
+完整说明、Gerber 辅助渲染图（明确标注非客户端截图）与原始证据链接见 [docs/reroute-report.md](docs/reroute-report.md)。
+
+- **这是什么**：在独立工作副本上由人工规划模块摆位与逐段 45° 走线坐标后，调用嘉立创EDA **原生图元 API** 写入桌面客户端完成重新布局与布线（**零自动布局、零自动布线、零 Freerouting**，但不是鼠标 GUI 手拉拖拽）。器件从原板 445 段乱线 + GND 细线绕板，改为 78 段短直/45° 走线 + **L1/L2 两块 `GND` `solid` 实心 POUR**（非 FILL 冒充）+ 43 个过孔。未改原理图/封装/BOM/板框/2 层结构，未放宽 DRC 规则。
+- **版本口径**：旧原板 `r00`（即下方 6 病例旧 fixture）→ 中间里程碑 `w05`（74 线/41 孔）→ 最终正式接入 **`w06`**（78 线/43 孔，经用户拍板）。`w05 → w06` 是在用户批评“3V3 滤波/去耦支路、差分等长”后做的增量：核实 `VDDA`/`VBAT` 在原理图已与 `3V3` 并接且无独立磁珠（受不改原理图约束未加器件）、全板原生 `getAllDifferentialPairs()` 为 `[]`（无 USB D+/D− 差分对，不做无意义绕线）后，用 EDA 原生 API 增补 **4 段短线 + 2 颗 GND 过孔**改善去耦铜路径与地回流。
+- **独立存放、不顶替旧病例基线**：新工程入库在 [`fixtures/stm32f103-rev2-rerouted/`](fixtures/stm32f103-rev2-rerouted/)（逐字节复制自保存工作工程），证据与哈希清单在 [`evidence/reroute/`](evidence/reroute/)。**它不进 `cases/` 的 `expectedFailIds` 病例协议，也不宣称它通过 6 支疫苗护栏**（见下方离线引擎边界）。
+
+### 旧原板 / 中间版 / 最新重排版定量对照
+
+数据来源：保存重开快照 `r00_*` / `w05_*` / `w06_*` 实测汇总 [`board-metrics.json`](evidence/reroute/board-metrics.json)（原生 DRC 来自 EDA 客户端 `R.checkDetailed`，非离线引擎分数）：
+
+| 指标 | 旧原板 `r00` | 中间里程碑 `w05` | **最新重排版 `w06`** | `w06` 相比 `r00` |
+|---|---:|---:|---:|---:|
+| 走线段数（LINE） | 445 | 74 | **78** | **-82.5%** |
+| 走线总长（mm） | 368.023 | 252.156 | **257.285** | **-110.738 mm（-30.1%）** |
+| GND 显式细线长度（mm） | 141.803 | 5.122 | **7.122** | **-95.0%**（GND 改由双层铜皮承载） |
+| 过孔 / 铺铜 POUR / FILL | 17 / 0 / 0 | 41 / 2 / 0 | **43 / 2 / 0** | GND 过孔 36 颗、3V3 7 颗 |
+| 90° 折弯 / 45° 折弯（0.03mm 聚类度=2 节点口径） | 333 / 0（另 11 个回头小段等 other） | 20 / 19 | **19 / 21** | 90° 折弯减少 **94.3%**，无其他角度拐点 |
+| 原生 DRC / 原生飞线 | `passed` (0) / `0` | `passed` (0) / `0` | **`passed` (0) / `0`** | Connection/Clearance/Netlist Error 全 0 |
+
+- **去耦拓扑改善（看铜皮路径，不吹直线距离）**：5 个供电脚 `U1.1/9/24/36/48` 到最近电容的**铜路径距离**全部在 **`3.05–4.12 mm`**（`w05` 时 `U1.1`(VBAT) 最近为 `9.63 mm`，`w06` 到 C6 缩至 **`3.79 mm`**）；电容 GND 端到最近地孔距离 `C5.2` `5.74→1.0 mm`、`C6.2` `5.08→1.0 mm`，5 颗 3V3 电容地端全部 ≤`2.06 mm`。**反面指标也如实给**：5 个供电脚到最近电容焊盘的**欧氏直线距离**平均 `3.352 mm` 比旧原板 `2.624 mm` 略大约 `0.73 mm`（摆位在 `w05/w06` 未变，改善在铜皮拓扑与地平面回流）。
+- **未独立验证/边界必须知道**：
+  1. **本次接入未在实时 EDA 会话里重开验证**：2026-12-25 接入核验时旧 invoke 会话已失效（`SESSION_NOT_FOUND`）；原生 DRC=0、飞线=0 核对的是作者保存重开回读快照（`stamp` 内 7 个文件 SHA-256 **7/7 自洽**）与 `.epro2` 备份哈希（`w06.epro2` SHA `cbb190d0…`），加上本次对磁盘原生 `.epcb2` 的离线解析复算。
+  2. **辅助脚本保留非零读数不洗绿**：在 `w06` 上实跑 `acute_angles` 为 `blocking=0, review=11`（10 直角+1 锐角接触，**退出码 3**）；`fanout_gate` 为 **`blocked=13, review=30`**（**退出码 2**：其中 11 个既有孔在 `0.2mm` 阈值临界，另 2 个是 `w06` 新增 GND 孔的 `closer_sample`）。这些均通过原生 DRC 净距（Clearance Error=0），但我们没有改阈值凑 0。
+  3. **离线疫苗引擎结果与新板不同口径**：修复 `drc.js` 把空 body 删除墓碑当走线/过孔的 bug 后，离线重抓图元精确为 `96 pads / 78 tracks / 43 vias / 2 pours`；但 vendored 离线 DRC 的中心线连接模型窄，误报 `3V3`（38nm 中心线序列化微差、铜皮重叠 99.99%）与 `NRST`（走线穿焊盘中段但端点在外）共 **2 条 `D004`**，离线判卷 **`V001` FAIL、`V002–V006` PASS**。我们回退了会改变旧病例 01 分组哈希的 `connected()` 修改（只保留墓碑过滤），在核验脚本里用独立**铜皮重叠并查集**证明全部 **13/13 个多焊盘网络均为 1 个铜连通组**（且揭示单文档流 `w06_src.txt` 无 FOOTPRINT 子文档导致 `pads=0` 的“空集假 0 error”不能作证据）。
+- **一键复核新板（离线、只读、退出码 0）**：
+
+```bash
+npm run verify-reroute    # 检查 52 项新证据 SHA、旧 fixture 8 项 SHA 不变、原生 DRC/飞线回执、铜皮连通与文档链接
+```
+
+---
+
 ## 6 个可运行病例（全部来自同一个真实 `.eprj3` 工程）
 
 基础工程是作者 2026-12-23 用嘉立创EDA专业版构建的 **STM32F103 最小系统 Rev2**：22 个物理器件、13 个网络、96 个物理器件引脚（65 连网 + 31 个 `NO_CONNECT`）+ 40 个电源符号引脚、96 个 PCB 焊盘、445 条走线、17 个过孔。原工程只读存放在 [`fixtures/stm32f103-rev2/`](fixtures/stm32f103-rev2/)。
+
+> **新旧板关系说明**：本节“6 个可运行病例全部来自同一个真实 `.eprj3` 工程”仍然成立，指的是上面的**旧板历史 fixture** `fixtures/stm32f103-rev2/`——旧板 445 段乱线是病例回归所绑定的历史“坏底板/故障注入基线”，不代表本项目的最新布局布线能力。最新重排版单独存放在 `fixtures/stm32f103-rev2-rerouted/`，**不是**当前 6 病例的哈希基线。
 
 | 病例 | 故障类型 | 坏快照实际结果（真实重抓 + DRC 重算） | 目标疫苗 | 好快照 |
 |---|---|---|---|---|
@@ -82,7 +128,9 @@ npm run agent-synth:evidence                        # Flow B Level-2 盲证据�
 - **派生处理 `derived-treatment`**：`cases/00-healthy.snapshot.json` 与各病例 `fixed.snapshot.json` 是在临时副本 `.epcb2` 追加一条 GND `POUR` 记录后重抓的，经真实 DRC 验证（0E/0W/100 分、多边形 4 顶点有效）。**它不是 EDA GUI 里的真实铺铜操作，也没有改动原 fixture。**
 - 历史 2026-12-23 19:14 那次事故（tracks 339 / vias 9）只有会话摘录 [`fixtures/stm32f103-rev2/incident-2026-12-23-1914.md`](fixtures/stm32f103-rev2/incident-2026-12-23-1914.md)，和 01 的回归副本不是同一文件状态，本仓库不混为一谈。
 
-### 报告截图（由 `docs/reports/case-01.html` 与 `case-04.html` 无头浏览器渲染）
+### 旧 fixture 历史报告截图（病例坏板/修复对照，仅用于规则回归，不是最新布线成果）
+
+> **旧 fixture 历史提醒**：下面两张截图来自**旧板 fixture 的病例 01 坏板/修复对照**与**病例 04 参数坑回归**，仅用于展示护栏判卷与几何还原报告能力，**不是本项目最新重排版的布线成果**。最新布线成果请看上方「最新重排版（独立）」客户端截图。
 
 病例 01 左图按 `fixture.deletedLineIds` 精确绘制 **435** 条剩余真实走线（不是拿健康图冒充坏板），D004 涉及 3V3 的走线标红，右侧为修复后 445 条走线全通的对比：
 
@@ -228,9 +276,9 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 
 ## 已知限制与未验证项（不藏）
 
-1. **未做 `lceda-pro invoke` 实时采集**：当前走官方允许的 `.eprj3` 离线文件解析路径；`lceda-pro doctor` 存档回执为 `connected:false`。
-2. **未在 EDA GUI 里真实铺铜**：健康对照与各 fixed 是派生 `derived-treatment`（脚本在 `.epcb2` 加一条 POUR 记录后重抓 DRC 验证），不是 GUI 铺铜命令产出。
-3. **离线 DRC 不是官方客户端 DRC 的逐字节替代**：使用 vendored `easyeda-eprj3-skill` 2.2.13，不含完整 DFM/EMC/信号完整性/电源完整性分析，也不做 SPICE 或上电实测。
+1. **未做 `lceda-pro invoke` 实时采集（指 6 个病例采集链路）**：当前 6 病例走官方允许的 `.eprj3` 离线文件解析路径；`lceda-pro doctor` 存档回执为 `connected:false`。独立重排版 `w06` 的重排与铺铜过程本身是在桌面客户端里通过官方 `lceda-pro invoke` + 原生 API 完成的，但其病例级 `vaccine` 采集未接入实时 invoke。
+2. **6 个病例的健康对照与 `fixed` 未在 EDA GUI 里真实铺铜**：病例 `derived-treatment` 快照是脚本在临时副本 `.epcb2` 加一条 POUR 记录后重抓的派生快照，不是 GUI 铺铜命令产出。注意这与上方独立重排版 `w06` 区分：新板的 `GND_TOP_SOLID/GND_BOT_SOLID` 是 EDA 客户端原生 `POUR` 铺铜对象（`pourFillMethod="solid"`，回读 `primitiveType="Pour"`）。
+3. **离线 DRC 不是官方客户端 DRC 的逐字节替代**：使用 vendored `easyeda-eprj3-skill` 2.2.13（`drc.js` 含本地空 body 删除墓碑过滤补丁），不含完整 DFM/EMC/信号完整性/电源完整性分析，也不做 SPICE 或上电实测。其 D004 连接模型只看中心线/端点，在新板 `w06` 上误报 2 条 `D004`（已在「最新重排版」节与报告中定量证明并保留边界，不改旧病例哈希洗绿）。
 4. **多页/多 PCB 范围**：`readBom` 与 `injectSchValue` 已支持跨 `.esch2` 页面查找，`NO_CONNECT` 跨 sheet 合并；但离线 DRC 只对主 PCB `all.pcb[0]` 跑，多板工程未实测。
 5. **V001/V002/V003 的残余边界**：V001/V006 依赖 `3V3` 命名；V002/V005 默认 `U1.44`（可通过 `config.boot0Pin` 配置脚位但 V005 JSON 的 `targetPin` 是固定字段需同步改规则）；V003 只验证 GND 存在有效铺铜多边形与无 D006，不验证铺铜面积是否覆盖每一个 GND 焊盘。
 6. **DSL PASS 分支的 evidence 噪音**：`not(...)` 判 PASS 时会把内部不合格的候选器件也列在子条件 notes 里（如 V006 PASS 时列出“C3 100nF 超出 [1uF,47uF]”），阅读 summary 以首行总结为准，后续可把 PASS 分支 evidence 精简（P2 美化项）。
@@ -265,7 +313,13 @@ scripts/model-eval.mjs           多模型目录判定实验（防标签泄漏�
 scripts/agent-synth.mjs          Flow B Level-1/Level-2 规则合成实验与离线重判（边界探针准入）
 scripts/cross-board-eval.mjs     跨工程只读误报、适用域分层与故障迁移探针
 scripts/build-reports.mjs        批量生成 docs/reports/case-01..06.html
+scripts/verify-reroute.mjs       独立重排版离线只读核验（SHA 清单/原生回执/墓碑单测/铜皮连通/截图与链接）
+fixtures/stm32f103-rev2-rerouted/ 最新重排版独立 fixture（w06 工程 + design.json + provenance + README）
+fixtures/stm32f103-rev2/         旧板历史 fixture（6 病例哈希基线，逐字节未动）
+evidence/reroute/                新板快照回读、.epro2 备份、辅助脚本输出、board-metrics 与 SHA manifest
 docs/acceptance.md               目标验收详细命令输出与干净克隆记录
+docs/reroute-report.md           新板重排/重布独立报告（r00/w05/w06 三版对照与边界披露）
+docs/assets/reroute/             新板 7 张真实客户端截图 + Gerber 渲染辅助图（分开标注）
 docs/official-live-2026-12-24.md 官方直播回放要点、原文与对本项目的逐项对照
 docs/video-script.md             演示视频分镜脚本（按 7 项官方要素设计）
 docs/cross-board-report.md       4 块真实板跨工程评估报告
@@ -282,4 +336,4 @@ REVIEW.md                        外审速览与自查遗留问题清单
 
 ## 许可证与致谢
 
-本仓库原创代码采用 MIT（见 [`LICENSE`](LICENSE)）。`vendor/easyeda-eprj3-skill/` 内 7 个文件及 LICENSE 来自 [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) v2.2.13（MIT，commit `93c2598e19ca433f833a32ad727aaaf3543c37ac`）。基准工程 fixture 与跨板测试工程为作者自己的工程。
+本仓库原创代码采用 MIT（见 [`LICENSE`](LICENSE)）。`vendor/easyeda-eprj3-skill/` 内文件及 [`LICENSE`](vendor/easyeda-eprj3-skill/LICENSE) 来自 [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) v2.2.13（MIT，commit `93c2598e19ca433f833a32ad727aaaf3543c37ac`）。**本地修改说明**：`vendor/easyeda-eprj3-skill/drc.js` 含有本地最小补丁（过滤 EDA 保存文件 `<head>|||` 形式的空 body 删除墓碑 LINE/VIA，详见 [`docs/reroute-report.md`](docs/reroute-report.md) 第 7.3 节），上游 `LICENSE` 与版权声明原样保留，`connected()` 连接判定与旧病例协议未改。基准工程 fixture 与跨板测试工程为作者自己的工程。

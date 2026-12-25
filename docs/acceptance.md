@@ -201,3 +201,97 @@ CI：已提交 `.github/workflows/ci.yml`（Node 22.x / 24.x 矩阵：`npm test`
   [video-script.md](video-script.md) 已按此补充录制清单。
 - **仍未完成（不变）**：公开 GitHub、录演示视频、提交作品/视频链接。若领取分享/点赞奖励，需在
   2027-01-15 前在抖音/B站/小红书/微信发布并按活动页提交链接；最终规则以官方页面为准。
+
+---
+
+## 六、重排版独立核验（2026-12-25，接入独立新板 `w06`）
+
+本节记录把新完成的手工重新布局/布线工程正式接入 Git 前的独立核验。完整报告见 [reroute-report.md](reroute-report.md)，独立工程 fixture 见 [../fixtures/stm32f103-rev2-rerouted/README.md](../fixtures/stm32f103-rev2-rerouted/README.md)，核验脚本为 [../scripts/verify-reroute.mjs](../scripts/verify-reroute.mjs)（命令 `npm run verify-reroute`）。
+
+### 6.1 接入前保护性检查与旧基线零改动
+
+- 接入前 `git status --short` 仅 `?? work/`，HEAD = `18b2fbed4a93b91bf1f4e8e84377bd7605f1f977`。全程未使用 `git checkout/reset` 清理或覆盖 `work/`，未移动、删除或改写 `work/` 原始交付物（仅在 `.gitignore` 忽略 `work/`）。
+- 旧板 fixture `fixtures/stm32f103-rev2/` 8 个基线文件逐字节未动（SHA-256 锁定在 `evidence/reroute/manifest.json` 的 `oldFixtureProtectedSha256`，并由核验脚本断言 **8/8 匹配**）；`cases/`、旧 `evidence/`、`docs/assets/case-01..06*.png` 与旧病例报告均零修改。
+
+### 6.2 版本分叉核实：用户拍板接入 `w06` 而非提示词原写的 `w05`
+
+1. 原任务提示词指定 `w05`（74 线/41 孔/总长 252.156mm）。核验中发现作者平台在 `work/reroute-report.md` 写完后又做过一次增量修改：
+   - 触发原因：用户批评「3V3 之间要接电容滤波、差分信号要等长」。
+   - 原理图事实核查：`VDDA`(U1.9) 与 `VBAT`(U1.1) 在 `.esch2` 原理图中已与 `VDD` 并接在 `3V3` 网络，`VSSA`(U1.8) 接 GND，无独立磁珠/滤波器件位置；受「不改原理图/BOM」约束不能新增滤波器件。EDA 原生 `getAllDifferentialPairs()` 返回 `[]`，SWD 为单端、晶振非差分对，因此未做无意义的绕线等长。
+   - `w05 → w06` 增量：通过 EDA 原生图元 API 新增 **4 段 L1 短线 + 2 颗 GND 过孔**（6 个图元 ID 在 `docs/reroute-report.md` 第 2 节列出），重铺 GND 保存重开得到 `w06`（**78 线 / 43 孔 / 257.285mm**）。
+   - `work/_evidence/screenshots/` 下 7 张 PNG 已于 `2026-12-24 22:50–22:53` 被重拍覆盖为 `w06`（`2560×1600`），原 `w05` 客户端截图无单独留存。
+2. 经向用户说明并询问，**用户明确选择接入 `w06`**，`w05` 作为中间里程碑在报告中并列展示。`w05` 自身的备份（SHA `c4afcf51…`）与快照证据同样自洽，一并复制到 `evidence/reroute/` 备查。
+3. **本次未在实时 EDA 会话中重新打开验证**：核验时旧 `lceda-pro invoke` 会话已失效（`SESSION_NOT_FOUND`，rc=3）。原生 DRC `passed/0` 与飞线 `0` 核对的是作者保存重开后采集的回读 JSON（`w05` 与 `w06` 的 `stamp.json` 各 **7/7** 文件 SHA-256 自洽）及 `.epro2` 备份 SHA（`w06.epro2` SHA-256 = `cbb190d0bd36b169c3990e128916229e50255bbaa84b1b2d2b16eec27c5119c6`）。新板图元计数与几何连通由本次接入对原生磁盘 `PCB1.epcb2` 离线解析独立复算确认。
+
+### 6.3 原报告三处口径/路径勘误（已在 `docs/reroute-report.md` 修正）
+
+| 原口径 | 独立复核结果 |
+|---|---|
+| 「20 个 90° review」 | 混淆了两个指标：`20` 是 `w05` 的 90° 折弯数（`w06` 为 **19**，45° 为 **21**）；`acute_angles.py` 在 `w06` 的 `review` 实为 **11**（10 `right-angle` + 1 `acute-contact`，`blocking=0`） |
+| `w06` `fanout_gate` blocked=11 | `11` 是 `w05` 的数字；在 `w06` 保存重开快照上实跑（`ring_gap_mm=0.2`）为 **`blocked=13`（4 `insufficient_gap` + 9 `closer_sample`）+ `review=30`**：11 个既有孔卡在 `0.19894–0.20224mm` 临界，另 2 个为 `w06` 新增 GND 引线孔 `closer_sample`（gap 0.26975 / 0.22022mm），原生 Clearance Error 均为 0 |
+| 报告引用 `runs\w03_acute\` | 磁盘不存在该目录；`w05` 的 acute 原始结果实际保存在 `work/_evidence/w02-acute-angles.json` 第 0 项（提取摘要入库为 `evidence/reroute/aux/w05-angle-summary.json`） |
+
+### 6.4 离线 `drc.js` 墓碑 bug 修复与保留边界（不改旧病例哈希）
+
+1. **墓碑 bug 根治**：原生磁盘 `PCB1.epcb2` 主 PCB 段含 528 个 LINE 头、60 个 VIA 头，其中 **450 个 LINE、17 个 VIA 是 `<head>|||` 空 body `{}` 的删除墓碑**。上游 `drc.js` 用 `if (r.body)` 判断，空对象 `{}` 为真值，导致离线重抓误算为 `528 tracks / 60 vias` 及 **469 条伪 `D003` 越界**。本地最小补丁仅要求 LINE/VIA 具备真实坐标字段（过滤空墓碑），`lib/` 与 `engineHashes` 未动；合成墓碑单元测试（2 实线+1 墓碑、1 实孔+1 墓碑 → `tracks=2, vias=1`）通过。旧 fixture 墓碑数为 0。
+2. **为什么不改 `connected()` 去「消掉」离线 `D004`**：在完整库子文档的原生磁盘 `.epcb2`（`pads=96`）上，vendored 离线 DRC 报 **2 error（均为 `D004`：`3V3`、`NRST`）/ 0 warning**，对应离线 6 护栏为 **`overall='FAIL'`、`failIds=['V001']`（V002–V006 PASS）**。坐标级根因：① `NRST` 走线 `(1566.8882,503.937)→(1566.8882,720.4724)` 中段穿过 `R1.2` 焊盘中心，而 `connected()` 只看线段两端点是否在盘内；② `3V3` 两条 L2 走线拐角中心线相差 **`0.0015 mil`（约 38 nm）**，而线宽 `15.748 mil`（铜皮重叠 >99.99%），`G.segsIntersect` 只判中心线相交漏连。曾试验把 `connected()` 改成铜皮重叠判定（离线 D004 可归零），但 `node scripts/build-cases.mjs` 立即因旧病例 01 坏板 `3V3` 分组从原发布 `11 groups` 变成 `9 groups` 硬断言失败（`build-cases.mjs:114`，exit 1，未污染仓库 `cases/`）。为守住旧病例快照哈希与模型证据哈希链，**回退 `connected()` 保持上游原版**。
+3. **识破 `w06_src.txt` 的「空集假 PASS」**：单文档流 `w06_src.txt` 只含主 PCB 文档、无 FOOTPRINT 库子文档，`drc.js` 解析出 `pads=0`（走线 `78`），D004 因 `pads.length < 2` 直接跳过而显示 `0 error / 6/6 PASS`。它只可用于比对 78 条活跃 LINE 几何（与磁盘 78 条线 100% 一致），**禁止**用来声称离线 DRC 全过。
+4. **独立铜皮重叠并查集复算连通**：在不改动 `connected()` 的前提下，`verify-reroute.mjs` 在含完整库的磁盘 `.epcb2`（96 焊盘 + POUR 铜皮几何）上用铜皮实际重叠并查集计算，证明全部 **13/13 个多焊盘网络均为 1 个铜连通组**（含 `GND` 21p/1 组、`3V3` 16p/1 组、`NRST` 5p/1 组），与原生 DRC `Connection Error=0`、原生飞线 `0` 相互印证。离线 `V001` FAIL 原样披露，**不宣称新板离线 6/6 PASS**，新板也不进入旧 `cases/` 的 `expectedFailIds` 体系。
+
+### 6.5 辅助脚本在 `w06` 保存重开快照上的真实输出
+
+使用 `easyeda-enhanced-pcb-skill` 自带脚本离线跑 `w06`（不连 EDA、不写仓库工程；配置取 `work/runs/w01_job.json` 的 `fanout` 参数），原始输出入库于 `evidence/reroute/aux/` 与回执 `aux-run-receipt.json`：
+
+- `acute_angles.py`：stdout 末行 `angles 0 review 11 unsupported 0`，**退出码 `3`**（脚本设计：blocking>0 返回 2；blocking=0 但 review>0 返回 3）。JSON 汇总 `traces=78, blocking=0, review=11, unsupported=0`。
+- `fanout_gate.py`：stdout 首行 `blocked {'insufficient_gap': 4, 'closer_sample': 9} review 30`，**退出码 `2`**（JSON 顶层即 gate 对象，非包在 `gate` 键下），`blocked=13, review=30`。两项均未修改阈值凑零，且全部相关位置通过 EDA 原生 Clearance DRC。
+
+### 6.6 最终验证命令真实 stdout 与退出码（2026-12-25 实跑）
+
+以下命令均在 `D:\pitfall-vaccine` 本机顺序执行并记录 `$LASTEXITCODE`；完整日志原文件留存于本地 `.tmp/final-logs/`（gitignored 不入库）。退出码全部实测为 **0**：
+
+`npm test` → `$LASTEXITCODE = 0`：
+
+```text
+> node tests/run-tests.mjs && node tests/model-eval.test.mjs && node tests/agent-synth.test.mjs
+40/40 tests passed
+10/10 model-eval mock tests passed
+12/12 agent-synth tests passed
+```
+
+`node bin/vaccine.mjs test` → `$LASTEXITCODE = 0`（6 条病例 `PASS` 块后末行）：
+
+```text
+6/6 个病例通过「坏 FAIL → 修复 PASS」协议
+```
+
+`node bin/vaccine.mjs verify-evidence --include-archive` → `$LASTEXITCODE = 0`：
+
+```text
+病例快照与期望核验：PASS（6 个病例 / 12 份快照）
+模型实测证据离线核验：PASS（活跃模型记录 3 份，用例判定 21 条，归档文件内部一致性 6 份）
+Flow B 合成实验离线重判：PASS（2 个证据文件）
+说明：模型证据核验重算了 prompt/snapshot/guard/engine 哈希、请求体哈希、严格 parseAnswer、重跑 checkSnapshot 与 ok/passed 计数；不联网、不调模型。
+```
+
+`node scripts/verify-reroute.mjs`（即 `npm run verify-reroute`）→ `$LASTEXITCODE = 0`（末行摘要）：
+
+```text
+重排版独立 fixture 离线核验：PASS（所有检查退出码 0；未写 EDA、未改仓库文件）。
+```
+
+`node scripts/build-cases.mjs`（额外零回归核对）→ `$LASTEXITCODE = 0`：
+
+```text
+engine verdict self-check passed for healthy + all 6 bad cases
+cases rebuilt in <系统临时目录>
+```
+
+执行后 `git status --short cases evidence fixtures/stm32f103-rev2` 仅输出 `?? evidence/reroute/`（新增的独立重排版证据目录），旧 `cases/`、旧 evidence 与旧 fixture 均无任何改动。
+
+### 6.7 重排版仍未闭合的边界（写入验收防夸大）
+
+- 未做电气仿真（SPICE/信号完整性/电源完整性）与打样上电；`w06` 的 43 颗过孔与地平面回流仅经几何与 DRC/飞线验证。
+- 原生 BOM 的 `Value` 字段在原工程中即为空，离线快照阻容值来自 `.esch2` 符号名称/料号解析，因此未把 BOM Value 规则强加于新板病例化。
+- 写入方式为「人工规划坐标 + 原生 API 写入」，非鼠标 GUI 手拉；`w01` 初次批量 `write_plan` 因 mil 量化容差（`0.001–0.0023mm` 超出默认 `tol=0.002mm`）与共线合并丢段返回 `REWORK`，后续靠原生增量补线收敛，未重跑全流程 `write_plan` 取得 `verify_readback=MATCH`。
+- 欧氏直线距离等「不好看」指标一并披露（5 个供电脚到最近电容焊盘直线距离平均 `3.352mm` 大于旧原板 `2.624mm`）。
+- **本仓库仍未上传公开 GitHub、未录演示视频、6 病例链路仍未做 `lceda-pro invoke` 实时采集**（见 README 目标验收表 G9/G10 与已知限制）。
