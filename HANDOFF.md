@@ -24,7 +24,7 @@
 | 离线证据复核 | ✅ `verify-evidence --include-archive` = PASS |
 | 新重排版 | ✅ `w06`：78 走线 / 43 过孔 / 2 POUR；原生 DRC passed(0)、飞线 0 |
 | 新板独立核验 | ✅ `npm run verify-reroute` = PASS；旧 fixture 8 项 SHA 未动 |
-| 演示视频 | ❌ **尚未录制/上传**，这是提交前主待办 |
+| 演示视频 | ✅ 已完成并公开（126.13 s / 1080p30 / 中文字幕）；作品已提交，赛事页显示「作品审核中」——见 [docs/submission.md](docs/submission.md) 与 README G10 |
 | 实时 invoke 病例采集 | ❌ 未接入（存档 `lceda-pro doctor` 是 `connected:false`） |
 | 硬件实测/SPICE/SI/PI | ❌ 未做 |
 
@@ -60,7 +60,7 @@
 | 跨板评估 | `docs/cross-board-report.md`、`evidence/cross-board/`、`scripts/cross-board-eval.mjs` |
 | 验收/限制 | `docs/acceptance.md`、`README.md` 已知限制节、`REVIEW.md` |
 | CI | `.github/workflows/ci.yml` |
-| 视频脚本 | `docs/video-script.md`（还没更新开场为 w06；录前先改） |
+| 视频脚本 | `docs/video-script.md`（早期分镜草稿；成片已按 w06 最新状态重做，见 README「演示视频」节） |
 | 工作副本（不入库） | `work/stm32f103-rev2-reroute/project/`、`work/reroute-report.md`、`work/runs/` |
 
 ## 4. 已验证命令与结果
@@ -99,7 +99,9 @@ node scripts/build-cases.mjs && git diff --exit-code -- cases/
 
 ## 6. 下一步建议（已按 ROI 排好）
 
-### P1 · 唯一提交前主待办：演示视频
+### P1 · 演示视频（✅ 2026-12-26 已完成并提交；以下为当初要求，保留备查）
+
+> **2026-12-26 状态**：已完成 126.13 秒 1080p30 中文字幕成片，公开在 <https://zhihuishuaiqi66.github.io/pitfall-vaccine-demo/>（GitHub Pages，平台不限）；作品已提交，赛事页显示「作品审核中」。记录见 [docs/submission.md](docs/submission.md)。未在 B 站发布（无可用登录态）；如需分享/点赞奖励需另行补发。
 
 1. 先读 `docs/video-script.md`，但它是为旧状态写的：**开场应改为新板 w06**，在报告/截图之前先对比旧乱板与 `docs/assets/reroute/01-client-default-full-board.png`。保留旧病例作为“参数坑”案例，不要说新板也通过 6/6。
 2. 官方要求：公开视频不少于 60 秒，**有真实操作过程和最终效果**，不能纯宣传拼图；公开可访问，核验期保持；发布带话题 `#嘉立创EDA AI生态热身赛`。若要拿分享/点赞奖励，截止 2027-01-15（主赛 2027-02-12）。
@@ -134,5 +136,5 @@ node scripts/build-cases.mjs && git diff --exit-code -- cases/
 - `git status --short` 干净，`git log -1` 为已验证提交；
 - GitHub Actions 最近一次 `main` 的 Node 22/24 两档均绿；
 - `npm test`、`node bin/vaccine.mjs test`、`verify-evidence --include-archive`、`npm run verify-reroute` 退出码均 0；
-- 视频已公开上传、真实操作可复现、README G10 和报名表链接已回填；
-则可向用户报“提交材料齐备”。目前前三项已满足，**只差视频**。
+- 视频已公开（GitHub Pages）、真实操作可复现、README G10 与 `docs/submission.md` 已回填、作品已提交；
+则可向用户报“提交材料齐备”。**2026-12-26 已全部满足**（作品状态：官方页面「作品审核中」）。

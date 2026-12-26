@@ -3,7 +3,7 @@
 [![CI](https://github.com/zhihuishuaiqi66/pitfall-vaccine/actions/workflows/ci.yml/badge.svg)](https://github.com/zhihuishuaiqi66/pitfall-vaccine/actions/workflows/ci.yml) · [公开仓库](https://github.com/zhihuishuaiqi66/pitfall-vaccine)
 
 > **#嘉立创EDA AI生态热身赛** ｜ AI Agent 赛道
-> 当前状态：**公开 GitHub 仓库已上线，Node 22/24 CI 全绿，证据可离线复核；演示视频尚待录制（见文末提交前清单）。**
+> 当前状态：**公开 GitHub 仓库已上线，Node 22/24 CI 全绿，证据可离线复核；演示视频已完成并公开，赛事作品已提交（官方页面显示「作品审核中」）。** 提交记录见 [docs/submission.md](docs/submission.md)。
 > 快速阅读：[PROJECT_SUMMARY.md](PROJECT_SUMMARY.md)（一页项目说明） · [HANDOFF.md](HANDOFF.md)（交接与恢复）
 
 一句话：**把一次真实翻车的现象、日志和 `.eprj3` 工程事实，复盘成一条能跑的护栏；每条护栏必须通过「坏板精确命中、修好板全过」双测，才准入库。**
@@ -22,7 +22,16 @@
 - **赛道**：工具生态赛道 = EDA 插件 / CLI·SDK·MCP / CI 脚本·转换器（**不强制接入大模型**，重精确度、性能边界与行业复用）；AI Agent 赛道 = 独立 Agent / Agent Skill / Workflow，并**鼓励多模型验证**。我们的 Agent Skill + 确定性判卷 + 3 家模型验证对上了 AI Agent 赛道。
 - **不予立项红线**（画面原文节选）：只加按钮/换界面、简单复刻已有工具、缺实际场景、**未实质接入嘉立创 EDA 工程或用预设结果代替实际运行**、改名换壳、高度同质化。我们以真实 `.eprj3` capture + DRC 重算应对，派生快照都标 `derived-*`，没有把预设结果当 actual-capture。
 - **时间别混**：主赛报名立项/作品提交到 **2027-02-12**；分享领券/发布作品的“作品发布截止”是 **2027-01-15**（更早）。若要领分享/点赞奖励，需在此前在抖音/B站/小红书/微信发布、公开并提交链接；主赛截止不能当作奖励截止。
-- **发布要求**：视频 ≥60 秒；必须包含实际操作过程和最终效果，不接受纯宣传素材拼接；加 `#嘉立创EDA AI生态热身赛`；公开可访问；每人最多一份作品奖励、多平台取最高一条。对照已写好的 [docs/video-script.md](docs/video-script.md)；**视频仍未录制**。
+- **发布要求**：视频 ≥60 秒；必须包含实际操作过程和最终效果，不接受纯宣传素材拼接；加 `#嘉立创EDA AI生态热身赛`；公开可访问；每人最多一份作品奖励、多平台取最高一条。已按官方要求完成 **126.13 秒**演示视频并公开（见下节）；主赛作品已提交，当前「作品审核中」。
+
+## 演示视频（2026-12-26 完成并公开）
+
+- **在线观看**：<https://zhihuishuaiqi66.github.io/pitfall-vaccine-demo/>（GitHub Pages 公开观看页，可直接播放；赛事规则发布平台不限）
+- **说明页**：<https://github.com/zhihuishuaiqi66/pitfall-vaccine/releases/tag/demo-video-v1>
+- **规格**：126.133 秒 · 1920×1080 · 30 fps · H.264 High + AAC LC 48 kHz 立体声；画内中文字幕 + 外挂 SRT
+- **内容**：开场与面向初学者的痛点 → 病例 04（22pF 写成 22uF，几何 DRC 仍 100 分、V004 命中）→ 判卷原则与四道准入 → 四条真实后台命令（`npm test` 62/62、`vaccine test` 6/6、`verify-evidence`、`verify-reroute`，退出码均 0）→ 最新重排版 w06 与边界声明 → 三家模型历史实测存档 → 公开仓库 / Node 22–24 CI → 话题与仓库地址收尾
+- **制作**：全程后台——无头 Chromium 逐帧渲染 3784 帧 + 真实后台命令 stdout 回放 + 真实客户端截图 + 云端 Edge 神经语音配音（`zh-CN-XiaoxiaoNeural`，+4%）；无桌面录制。`work/demo-video/`（gitignored）保留成片、字幕、封面、`ffprobe-receipt.json`、`RECEIPT.md` 与 118/118 声明审计；成片未作为二进制入库，公开播放走上面的 Pages 页面。
+- **边界**：w06 是独立重排版成果，不进入旧 6 病例判卷体系；视频与回执均写明 w06 上离线 V001 的已知 D004 假阳性。CI 画面为真实 GitHub Actions API 响应渲染，不是页面截图；模型结果为历史存档（2026-12-24）。
 
 ---
 
@@ -271,7 +280,7 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 | G7 | 中文 README + 目标验收表 | 本 README + 本表 + [`docs/acceptance.md`](docs/acceptance.md)（含命令原始输出与退出码） | ✅ 完成 |
 | G8 | 诚实标注派生快照、不夸大模型能力 | `fixture.kind` 徽章、README 数据来源节、报告顶部声明、跨板 raw/in-domain 双列、DeepSeek 6/7 如实保留 | ✅ 完成 |
 | G9 | 公开 GitHub 仓库 + 连续真实 commit | 已上线公开仓库 [zhihuishuaiqi66/pitfall-vaccine](https://github.com/zhihuishuaiqi66/pitfall-vaccine)；连续主题 commit 已推送，Node 22/24 CI 全绿；推送前仅将提交邮箱换为 GitHub noreply，未改文件内容和主题顺序 | ✅ 完成 |
-| G10 | 演示视频 | 已写好满足官方 7 项要素的分镜脚本 [`docs/video-script.md`](docs/video-script.md)；**视频尚未录制** | 🟡 **提交前必须补** |
+| G10 | 演示视频 | **已完成并公开**：126.13 秒 1080p30 中文字幕成片，公开观看页 <https://zhihuishuaiqi66.github.io/pitfall-vaccine-demo/>；含真实后台命令回放、真实客户端截图、病例 04 / w06、模型实测与边界声明；制作包 `work/demo-video/`（gitignored） | ✅ 完成 |
 
 官方赛事规则链接：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明文章](https://oshwhub.com/article/article_lmhssouw)（截止日期 2027-02-12；参赛作品需带话题 `#嘉立创EDA AI生态热身赛`）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。请提交前自行核对立项审核通过时间与报名要求。
 
@@ -288,7 +297,7 @@ Level-2 真实失败原因举例（全部原样存盘于 [`evidence/agent-synthe
 7. **Flow B 实验规模**：每档 4 个任务、样本少；Level-2 提供健康参考 BOM 且单变量注入；多轮修正依赖离线测试反馈，不等于开箱即全自动运维 Agent。
 8. **跨板证据可移植性**：仓库已提交 4 块板的聚合报告与哈希供离线阅读；在其他电脑重跑 `node scripts/cross-board-eval.mjs` 时，若本机没有那 3 块私有板，只会测仓库自带基准板（原始 4 板证据已提交存档）。
 9. **AI Agent 赛道定位说明**：本项目的 Agent 属性体现在「宿主 Agent 读快照/故障复盘 → 提议 JSON DSL 或 `.mjs` 规则（`SKILL.md` 流程 B）→ 确定性双测与扰动/探针准入 → 入库接种」工作流，以及 Flow B 可复现的模型规则生成与自纠实验；而不是聊天框里裸模型直接给板子打 PASS/FAIL。这一点在提交材料中已如实降调说明。
-10. **待办赛事材料**：公开 GitHub 仓库已上线且 Node 22/24 CI 跑通；尚需录制并上传演示视频、把视频链接回填本 README 与报名表。若要领官方的分享/点赞奖励，发布作品截止 **2027-01-15**（早于主赛 2027-02-12）；需在该日前公开并提交发布链接，具体以官方活动页为准。
+10. **赛事提交状态（2026-12-26）**：公开 GitHub 仓库、Node 22/24 CI、演示视频与作品提交均已完成——视频公开在 <https://zhihuishuaiqi66.github.io/pitfall-vaccine-demo/>，作品已提交，官方页面显示「作品审核中」（提交记录见 [docs/submission.md](docs/submission.md)）。若要领官方的分享/点赞奖励，发布作品截止 **2027-01-15**（早于主赛 2027-02-12）；视频目前发布在 GitHub Pages，**尚未在抖音/B站/小红书/微信发布**，如需分享/点赞奖励需另行在这些平台发布并提交链接。
 
 ## 作品差异化（相对常见公开检查类项目）
 

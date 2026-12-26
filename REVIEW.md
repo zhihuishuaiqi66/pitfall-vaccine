@@ -1,6 +1,6 @@
 # 外审速览与自查遗留清单（2026-12-24 · v0.2.0；2026-12-25 补充独立重排版接入说明）
 
-> 面向评审/挑错者的快速入口。公开 GitHub 仓库已上线、Node 22/24 CI 全绿；**尚未录演示视频、尚未提交赛事作品**。模型实测、离线复核、跨板测试均已真实运行并落盘。2026-12-25 新增「独立重排版」成果（`w06`，单独 fixture 与证据，不顶替旧病例基线），详见下文专节与 [docs/reroute-report.md](docs/reroute-report.md)。
+> 面向评审/挑错者的快速入口。公开 GitHub 仓库已上线、Node 22/24 CI 全绿；**演示视频已公开、赛事作品已提交（2026-12-26，官方页面显示「作品审核中」）**，提交记录见 [docs/submission.md](docs/submission.md)。模型实测、离线复核、跨板测试均已真实运行并落盘。2026-12-25 新增「独立重排版」成果（`w06`，单独 fixture 与证据，不顶替旧病例基线），详见下文专节与 [docs/reroute-report.md](docs/reroute-report.md)。
 
 ## 30 秒复核（断网也能跑）
 
@@ -54,7 +54,7 @@ npm run verify-reroute                            # 独立重排版 w06 离线�
 
 ### P1（提交作品前仍必须补齐的外部材料，代码内无法替代）
 - **公开 GitHub 仓库**：✅ 已完成。公开仓库 [zhihuishuaiqi66/pitfall-vaccine](https://github.com/zhihuishuaiqi66/pitfall-vaccine) 已上线，Node 22/24 CI 全绿；推送前提交邮箱已统一改为 GitHub noreply 隐私地址，未改文件内容。
-- **演示视频**：已备好按官方 7 项要素写的分镜脚本 `docs/video-script.md`，尚未实际录制、上传并回填链接。
+- **演示视频**：✅ 已完成并公开——126.13 秒 1080p30 中文字幕成片，公开观看页 <https://zhihuishuaiqi66.github.io/pitfall-vaccine-demo/>（GitHub Pages；发布平台不限，未在 B 站/抖音/小红书发布）；README G10 与 [docs/submission.md](docs/submission.md) 已回填，作品已于 2026-12-26 提交，官方页面显示「作品审核中」。
 - **赛事流程核对**：官方 FAQ 要求立项审核通过后再正式开发，本工程 `.eprj3` 内 `created_at` 为 `2026-12-23 19:27:23`（本地仓库首次 commit 也在 12-23）。请作者自行确认立项审核通过时间与 commit 时间线不存在冲突，提交前核对赛事最新细则。另外本地 git 提交集中在开发时段内分主题小步提交，与“跨多天分散 commit”不同，但每条都是真实工作产物提交，未 backdate、未改写历史。
 
 ### P2（代码层面的可改进项，不影响当前正确性结论）
@@ -67,4 +67,4 @@ npm run verify-reroute                            # 独立重排版 w06 离线�
 
 ## 赛事规则对照自查
 
-参考：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明](https://oshwhub.com/article/article_lmhssouw)（截止 2027-02-12）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。直播里另有两条提交时要注意：官方明确“**未实质接入嘉立创EDA工程，或用预设结果代替实际运行**”等六类选题不予立项（我们按真实 capture/派生口径自查）；分享活动的**作品发布截止是 2027-01-15**，早于主赛 2027-02-12。代码与证据层面已满足：AI Agent 接入大模型（含可复现运行记录）、实质接入 `.eprj3`、≥3 可运行案例（现有 6 个）、同版本同案例 ≥1 家模型实测（现有 3 家记录）、中文 README 与目标验收表、公开 GitHub 仓库与线上 CI。**尚未完成**：演示视频、话题标签填写与最终报名提交。
+参考：[活动主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)、[规则说明](https://oshwhub.com/article/article_lmhssouw)（截止 2027-02-12）、[2026-12-24 官方直播回放要点与对照](docs/official-live-2026-12-24.md)。直播里另有两条提交时要注意：官方明确“**未实质接入嘉立创EDA工程，或用预设结果代替实际运行**”等六类选题不予立项（我们按真实 capture/派生口径自查）；分享活动的**作品发布截止是 2027-01-15**，早于主赛 2027-02-12。代码与证据层面已满足：AI Agent 接入大模型（含可复现运行记录）、实质接入 `.eprj3`、≥3 可运行案例（现有 6 个）、同版本同案例 ≥1 家模型实测（现有 3 家记录）、中文 README 与目标验收表、公开 GitHub 仓库与线上 CI。**2026-12-26 已完成**：演示视频公开（GitHub Pages）、话题原样写入 README 与视频页、作品提交并进入「作品审核中」；详见 [docs/submission.md](docs/submission.md)。**未做**：B 站/抖音/小红书/微信发布与分享/点赞奖励提交（如需该奖励须在 2027-01-15 前自行补发）。
